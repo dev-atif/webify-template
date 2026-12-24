@@ -1,32 +1,44 @@
 import { createTheme } from "@groooh/react-native-webify/tokens";
 
 export const appTheme = createTheme({
-  mode: "light",
+  mode: "dark",
+
   fontFamily: {
     sans: "Parkinsans",
     serif: "Parkinsans",
     mono: "JetBrains Mono",
   },
-  radius: 0,
+
+ 
+
   colors: {
-    primary: "#e3ff00",
-    secondary: "#0f172a",
-    success: "#22c55e",
-    warning: "#f59e0b",
-    error: "#ef4444",
-    gray: "#64748b",
-    light: "#ffffff",
-    dark: "#0f172a",
+    primary: "#C99570", // Champagne gold
+    secondary: "#B9B7BB", // Muted gray
+    success: "#8FE3C4", // Mint
+    warning: "#FFB86B", // Amber
+    error: "#FF8A80", // Coral red
+    gray: "#8F8C95", // Neutral gray
+    light: "#FFFFFF", // White
+    dark: "#000000", // Pure black
   },
+
   semantic: {
-    text: {
-      brand: "#0f172a",
-      link: "#0f172a",
+    background: {
+      canvas: "#000000", // Main screen background
+      surface: "#171619", // Cards, search and bottom bar
     },
+
+    text: {
+      brand: "#C99570", // Gold accent
+      primary: "#FFFFFF", // Main headings
+      secondary: "#B9B7BB",
+      link: "#C99570",
+    },
+
     border: {
-      default: "#cbd5e1",
-      strong: "#0f172a",
-      focus: "#0f172a",
+      default: "#29272B",
+      strong: "#555158",
+      focus: "#C99570",
     },
   },
 });
