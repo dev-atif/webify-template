@@ -32,10 +32,10 @@ export default function PaymentMethodScreen({
   };
 
   return (
-    <View>
+    <View backgroundColor={colors.primary[500]}>
       <Stack flex={1} gap="none" paddingY="lg">
         {/* Payment card details */}
-        <Stack paddingX="lg" gap="lg">
+        <Stack paddingX="lg" gap="lg" >
           {/* Back button */}
           <Pressable onPress={() => nav.pop()}>
             <ChevronLeftIcon color={colors.light} />
