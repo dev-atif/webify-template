@@ -1,55 +1,60 @@
-import React from "react";
-import { Alert } from "react-native";
+import React, { useState } from "react";
 import Svg, { Path, Circle } from "react-native-svg";
 
 import {
   BottomTabLayout,
-  BottomTabScreenItem,
-  BottomTabNavHelper,
-  Stack,
-  Card,
-  Row,
-  Heading,
-  Body,
-  Avatar,
-  Badge,
-  Button,
-  Divider,
+  Snackbar,
+  Toast,
+  View,
   useTheme,
-  Screen,
+  type BottomTabNavHelper,
+  type BottomTabScreenItem,
 } from "@groooh/react-native-webify";
 
 import HomeScreen from "./screens/HomeScreen";
-import { ProductDetailScreen } from "./screens/ProductDetailScreen";
 import CartScreen from "./screens/CheckoutScreen";
 import PaymentScreen from "./screens/PaymentScreen";
 import PaymentSuccessScreen from "./screens/PaymentSuccess";
 import ProfileScreen from "./screens/ProfileScreen";
 import OrdersScreen from "./screens/OrderScreen";
+import SnackDetailScreen from "./screens/ProductDetailScreen";
+import SearchScreen from "./screens/FindWashScreen";
+import CarWashDetails from "./screens/PlaceDetails";
+import ChoosePackageScreen from "./screens/ChosePackage";
+import ScheduleScreen from "./screens/ScheduleScreen";
+import ReviewBookingScreen from "./screens/ConfirmBooking";
+import PaymentMethodScreen from "./screens/ConfirmPayment";
 
-export const AppTabs = () => {
+export const AppTabs: React.FC = () => {
   const { bg, text, border, colors } = useTheme();
+
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMsg, setToastMsg] = useState("");
+
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
+  const [snackbarMsg, setSnackbarMsg] = useState("");
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    setToastVisible(true);
+  };
+
+  const showSnackbar = (msg: string) => {
+    setSnackbarMsg(msg);
+    setSnackbarVisible(true);
+  };
 
   const tabs: BottomTabScreenItem[] = [
     {
       id: "home",
       label: "Home",
-
-      routes: {
-        Home: (nav) => <HomeScreen nav={nav} />,
-        ProductDetail: (nav) => <ProductDetailScreen nav={nav} />,
-        Checkout: (nav) => <CartScreen nav={nav} />,
-        PaymentScreen: (nav) => <PaymentScreen nav={nav} />,
-        PaymentSuccess: (nav) => <PaymentSuccessScreen nav={nav} />,
-      },
-
       icon: (
         <Svg
           width={20}
           height={20}
           viewBox="0 0 24 24"
           fill="none"
-          stroke={colors.secondary[500]}
+          stroke="currentColor"
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -58,19 +63,34 @@ export const AppTabs = () => {
           <Path d="M9 22V12h6v10" />
         </Svg>
       ),
+      routes: {
+        Home: (nav: BottomTabNavHelper) => <HomeScreen nav={nav} />,
+        findwash: (nav: BottomTabNavHelper) => <SearchScreen nav={nav} />,
+        placeDetails: (nav: BottomTabNavHelper) => <CarWashDetails nav={nav} />,
+        PackageScreen: (nav: BottomTabNavHelper) => (
+          <ChoosePackageScreen nav={nav} />
+        ),
+        ScheduleScreen: (nav: BottomTabNavHelper) => (
+          <ScheduleScreen nav={nav} />
+        ),
+        ReviewBookingScreen: (nav: BottomTabNavHelper) => (
+          <ReviewBookingScreen nav={nav} />
+        ),
+        PaymentReview: (nav: BottomTabNavHelper) => (
+          <PaymentMethodScreen nav={nav} />
+        ),
+      },
     },
-
     {
       id: "profile",
       label: "Profile",
-
       icon: (
         <Svg
           width={20}
           height={20}
           viewBox="0 0 24 24"
           fill="none"
-          stroke={"white"}
+          stroke="currentColor"
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -80,7 +100,7 @@ export const AppTabs = () => {
         </Svg>
       ),
       routes: {
-        Profile: (nav) => <ProfileScreen nav={nav} />,
+        Profile: (nav: BottomTabNavHelper) => <ProfileScreen nav={nav} />,
       },
     },
     {
@@ -92,7 +112,7 @@ export const AppTabs = () => {
           height={20}
           viewBox="0 0 24 24"
           fill="none"
-          stroke={"white"}
+          stroke="currentColor"
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -102,26 +122,49 @@ export const AppTabs = () => {
         </Svg>
       ),
       routes: {
-        OrderScreen: (nav) => <OrdersScreen nav={nav} />,
+        OrderScreen: (nav: BottomTabNavHelper) => <OrdersScreen nav={nav} />,
       },
     },
   ];
 
+  void showToast;
+  void showSnackbar;
+
   return (
-    <BottomTabLayout
-      items={tabs}
-      defaultActiveId="home"
-      bg={bg.surface}
-      borderColor={border.default}
-      activePillColor={colors.primary[500]}
-      activeTextColor={"white"}
-      inactiveTextColor={"white"}
-      fontFamily="Parkinsans"
-      elevation={0}
-      variant="floating"
-      showLabels="always"
-      hideTabBarOnNested
-    />
+    <View flex={1}>
+      <BottomTabLayout
+        items={tabs}
+        defaultActiveId="home"
+        variant="default"
+        elevation={0}
+        showLabels="always"
+        bg={bg.surface}
+        borderColor={border.default}
+        activePillColor={colors.primary[500]}
+        activeTextColor="#FFFFFF"
+        inactiveTextColor={text.secondary}
+        fontFamily="Parkinsans"
+        fixed
+        hideTabBarOnNested
+      />
+
+      <Snackbar
+        visible={snackbarVisible}
+        message={snackbarMsg}
+        onDismiss={() => setSnackbarVisible(false)}
+        action={{
+          label: "OK",
+          onPress: () => setSnackbarVisible(false),
+        }}
+      />
+
+      <Toast
+        visible={toastVisible}
+        message={toastMsg}
+        variant="success"
+        onClose={() => setToastVisible(false)}
+      />
+    </View>
   );
 };
 

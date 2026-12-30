@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { StatusBar } from "expo-status-bar";
 
 import {
@@ -9,12 +9,18 @@ import {
   Parkinsans_700Bold,
 } from "@expo-google-fonts/parkinsans";
 
-import { ThemeProvider, Screen } from "@groooh/react-native-webify";
+import { Screen, ThemeProvider } from "@groooh/react-native-webify";
 
-import { appTheme } from "./src/theme";
+import { appTheme, darkAppTheme } from "./src/theme";
 import { AppTabs } from "./src/components/AppTabs";
 
+// --------------------------------------------------
+// APP
+// --------------------------------------------------
+
 export default function App() {
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
   const [fontsLoaded] = useFonts({
     Parkinsans: Parkinsans_400Regular,
     Parkinsans_400Regular,
@@ -25,10 +31,14 @@ export default function App() {
 
   if (!fontsLoaded) return null;
 
+  const toggleTheme = () => {
+    setIsDarkMode((previous) => !previous);
+  };
+
   return (
     <ThemeProvider theme={appTheme}>
-      <Screen>
-        <StatusBar style="light" />
+      <Screen scrollable={false} backgroundColor="#FFFFFF">
+        <StatusBar style="dark" />
         <AppTabs />
       </Screen>
     </ThemeProvider>
