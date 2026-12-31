@@ -9,7 +9,7 @@ import {
   Parkinsans_700Bold,
 } from "@expo-google-fonts/parkinsans";
 
-import { Screen, ThemeProvider } from "@groooh/react-native-webify";
+import { Screen, ThemeProvider, View } from "@groooh/react-native-webify";
 
 import { appTheme, darkAppTheme } from "./src/theme";
 import { AppTabs } from "./src/components/AppTabs";
@@ -37,10 +37,10 @@ export default function App() {
 
   return (
     <ThemeProvider theme={appTheme}>
-      <Screen scrollable={false} backgroundColor="#FFFFFF">
-        <StatusBar style="dark" />
+      <StatusBar style="dark" />
+      <View flex={1} bg="#ffffff">
         <AppTabs />
-      </Screen>
+      </View>
     </ThemeProvider>
   );
 }
