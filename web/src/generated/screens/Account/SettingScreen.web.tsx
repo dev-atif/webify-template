@@ -190,7 +190,7 @@ function ToggleRow({ label, value, onChange, }: {
             width: "44px",
             height: "24px",
             borderRadius: "12px",
-            backgroundColor: value ? ("#0b4b89") : ("#cbd5e1"),
+            backgroundColor: value ? ("#174d32") : ("#cbd5e1"),
             transition: "background-color 0.2s ease",
             position: "relative",
             display: "inline-block",

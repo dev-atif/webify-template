@@ -75,7 +75,7 @@ export const QuickSettings = () => {
             width: "44px",
             height: "24px",
             borderRadius: "12px",
-            backgroundColor: notifications ? ((typeof ({ false: border.default, true: colors.secondary[500] }) === "string" ? ({ false: border.default, true: colors.secondary[500] }) : (({ false: border.default, true: colors.secondary[500] })?.true || "#0b4b89"))) : ((typeof ({ false: border.default, true: colors.secondary[500] }) === "object" && ({ false: border.default, true: colors.secondary[500] })?.false ? ({ false: border.default, true: colors.secondary[500] }).false : "#cbd5e1")),
+            backgroundColor: notifications ? ((typeof ({ false: border.default, true: colors.secondary[500] }) === "string" ? ({ false: border.default, true: colors.secondary[500] }) : (({ false: border.default, true: colors.secondary[500] })?.true || "#174d32"))) : ((typeof ({ false: border.default, true: colors.secondary[500] }) === "object" && ({ false: border.default, true: colors.secondary[500] })?.false ? ({ false: border.default, true: colors.secondary[500] }).false : "#cbd5e1")),
             transition: "background-color 0.2s ease",
             position: "relative",
             display: "inline-block",

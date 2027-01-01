@@ -1,8 +1,9 @@
 import React from "react";
-import { Platform, useWindowDimensions } from "react-native";
-import Svg, { Path, Circle } from "react-native-svg";
+import { ScrollView } from "react-native";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
 
 import {
+  View,
   Stack,
   Row,
   Box,
@@ -10,613 +11,632 @@ import {
   Body,
   Caption,
   Pressable,
-  Avatar,
+  Button,
+  Badge,
   Divider,
-  useTheme,
-  View,
   Grid,
-  BottomTabNavHelper,
 } from "@groooh/react-native-webify";
 
-// --------------------------------------------------
-// Types
-// --------------------------------------------------
+const GREEN = "#174D32";
+const DARK = "#173A2B";
+const LIGHT_GREEN = "#EAF5E9";
+const MUTED = "#78877D";
+const BORDER = "#E8EDE9";
+const WHITE = "#FFFFFF";
+const BG = "#F8FAF8";
+const RED = "#DC4545";
 
-type AccountScreenProps = {
-  nav: BottomTabNavHelper;
+interface ProfilePageProps {
   onEditProfile?: () => void;
-  onEditAddress?: () => void;
-  onAddAddress?: () => void;
-  onEditCard?: (cardId: string) => void;
-  onAddCard?: () => void;
-  onSettings?: () => void;
-  onMore?: () => void;
-};
+  onMenuPress?: (id: string) => void;
+  onLogout?: () => void;
+}
 
-type IconName =
-  | "settings"
-  | "edit"
-  | "more"
-  | "plus"
-  | "chevron"
-  | "map"
-  | "card"
-  | "user";
-
-type AccountIconProps = {
-  name: IconName;
-  size?: number;
+interface IconProps {
   color?: string;
-};
+  size?: number;
+}
 
-// --------------------------------------------------
-// SVG Icons
-// --------------------------------------------------
+interface ProfileMenuItemProps {
+  title: string;
+  subtitle: string;
+  icon: React.ReactNode;
+  onPress?: () => void;
+  showDivider?: boolean;
+}
 
-function AccountIcon({ name, size = 20, color = "#000000" }: AccountIconProps) {
-  const common = {
-    stroke: color,
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    fill: "none" as const,
-  };
-
+function UserIcon({ color = GREEN, size = 22 }: IconProps) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      {name === "settings" && (
-        <Path
-          {...common}
-          d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.4-2.4 1a7.8 7.8 0 0 0-1.7-1L15 3.5h-4L10.6 6a7.8 7.8 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7.8 7.8 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.8 7.8 0 0 0 1.7-1l2.4 1 2-3.4-2.1-1.4Z"
-        />
-      )}
-
-      {name === "edit" && (
-        <>
-          <Path {...common} d="m14 6 4 4" />
-          <Path
-            {...common}
-            d="M4 20l4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"
-          />
-        </>
-      )}
-
-      {name === "more" && (
-        <>
-          <Circle cx="5" cy="12" r="1.4" fill={color} stroke="none" />
-          <Circle cx="12" cy="12" r="1.4" fill={color} stroke="none" />
-          <Circle cx="19" cy="12" r="1.4" fill={color} stroke="none" />
-        </>
-      )}
-
-      {name === "plus" && (
-        <Path {...common} d="M12 5v14M5 12h14" strokeWidth={2.5} />
-      )}
-
-      {name === "chevron" && <Path {...common} d="m9 18 6-6-6-6" />}
-
-      {name === "map" && (
-        <>
-          <Path {...common} d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" />
-          <Path {...common} d="M9 3v15M15 6v15" />
-        </>
-      )}
-
-      {name === "card" && (
-        <>
-          <RectIcon color={color} />
-        </>
-      )}
-
-      {name === "user" && (
-        <>
-          <Circle {...common} cx="12" cy="8" r="4" />
-          <Path {...common} d="M4 21a8 8 0 0 1 16 0" />
-        </>
-      )}
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="8" r="4" stroke={color} strokeWidth="1.8" />
+      <Path
+        d="M4 21C4 16.8 7.6 14 12 14C16.4 14 20 16.8 20 21"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
     </Svg>
   );
 }
 
-function RectIcon({ color }: { color: string }) {
+function OrderIcon({ color = GREEN, size = 22 }: IconProps) {
   return (
-    <>
-      <Path
-        d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Z"
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect
+        x="4"
+        y="3"
+        width="16"
+        height="18"
+        rx="2"
         stroke={color}
-        strokeWidth={1.8}
-        fill="none"
+        strokeWidth="1.8"
       />
       <Path
-        d="M3 9h18M7 15h4"
+        d="M8 8H16M8 12H16M8 16H13"
         stroke={color}
-        strokeWidth={1.8}
+        strokeWidth="1.8"
         strokeLinecap="round"
       />
-    </>
+    </Svg>
   );
 }
 
-// --------------------------------------------------
-// Reusable Components
-// --------------------------------------------------
-
-function ProfileAvatar({ size }: { size: number }) {
-  const { bg, colors } = useTheme();
-
+function LocationIcon({ color = GREEN, size = 22 }: IconProps) {
   return (
-    <Avatar
-      name="Patricia Kennedy"
-      size="lg"
-      uri="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6YRNS1bEGyBvCXgDqPhGwPiaJimtS-XEgc1BeBdQc3VNZKXx23enW5ho&s=10"
-      radius="full"
-      backgroundColor={bg.surface}
-      textColor={colors.primary[500]}
-      editable={false}
-    />
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M20 10C20 15 12 22 12 22S4 15 4 10C4 5.6 7.6 2 12 2S20 5.6 20 10Z"
+        stroke={color}
+        strokeWidth="1.8"
+      />
+      <Circle cx="12" cy="10" r="2.5" stroke={color} strokeWidth="1.8" />
+    </Svg>
   );
 }
 
-function AddButton({ onPress }: { onPress?: () => void }) {
-  const { colors } = useTheme();
-
+function CardIcon({ color = GREEN, size = 22 }: IconProps) {
   return (
-    <Pressable onPress={onPress}>
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect
+        x="2"
+        y="5"
+        width="20"
+        height="14"
+        rx="2"
+        stroke={color}
+        strokeWidth="1.8"
+      />
+      <Path d="M2 10H22" stroke={color} strokeWidth="1.8" />
+      <Path
+        d="M6 15H10"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+function HeartIcon({ color = GREEN, size = 22 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M20.8 4.6C18.8 2.6 15.5 2.6 13.5 4.6L12 6.1L10.5 4.6C8.5 2.6 5.2 2.6 3.2 4.6C1.2 6.6 1.2 9.9 3.2 11.9L12 20.5L20.8 11.9C22.8 9.9 22.8 6.6 20.8 4.6Z"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function HelpIcon({ color = GREEN, size = 22 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth="1.8" />
+      <Path
+        d="M9.5 9C9.5 7.6 10.5 6.7 12 6.7C13.5 6.7 14.5 7.6 14.5 9C14.5 10.3 13.7 10.8 12.8 11.4C12.1 11.9 12 12.3 12 13"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <Circle cx="12" cy="16.5" r="0.9" fill={color} />
+    </Svg>
+  );
+}
+
+function SettingsIcon({ color = GREEN, size = 22 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="12" r="3" stroke={color} strokeWidth="1.8" />
+      <Path
+        d="M19.4 15A1.7 1.7 0 0 0 19.7 17L19.8 17.1L17.1 19.8L17 19.7A1.7 1.7 0 0 0 15 19.4A1.7 1.7 0 0 0 14 21H10A1.7 1.7 0 0 0 9 19.4A1.7 1.7 0 0 0 7 19.7L6.9 19.8L4.2 17.1L4.3 17A1.7 1.7 0 0 0 4.6 15A1.7 1.7 0 0 0 3 14H2V10H3A1.7 1.7 0 0 0 4.6 9A1.7 1.7 0 0 0 4.3 7L4.2 6.9L6.9 4.2L7 4.3A1.7 1.7 0 0 0 9 4.6A1.7 1.7 0 0 0 10 3H14A1.7 1.7 0 0 0 15 4.6A1.7 1.7 0 0 0 17 4.3L17.1 4.2L19.8 6.9L19.7 7A1.7 1.7 0 0 0 19.4 9A1.7 1.7 0 0 0 21 10H22V14H21A1.7 1.7 0 0 0 19.4 15Z"
+        stroke={color}
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function ChevronIcon({ color = MUTED, size = 18 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M9 18L15 12L9 6"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function LogoutIcon({ color = RED, size = 22 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M10 17L15 12L10 7M15 12H3"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M12 3H19C20.1 3 21 3.9 21 5V19C21 20.1 20.1 21 19 21H12"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+function ProfileMenuItem({
+  title,
+  subtitle,
+  icon,
+  onPress,
+  showDivider = true,
+}: ProfileMenuItemProps) {
+  return (
+    <Stack>
+      <Pressable onPress={onPress}>
+        <Row align="center" gap="md" paddingY="sm">
+          <Box
+            width={42}
+            height={42}
+            radius="lg"
+            backgroundColor={LIGHT_GREEN}
+            align="center"
+            justify="center"
+          >
+            {icon}
+          </Box>
+
+          <Stack flex={1} gap="2xs">
+            <Body color={DARK} weight="semibold" size="md">
+              {title}
+            </Body>
+
+            <Caption color={MUTED} size="sm">
+              {subtitle}
+            </Caption>
+          </Stack>
+
+          <ChevronIcon />
+        </Row>
+      </Pressable>
+
+      {showDivider && <Divider color={BORDER} />}
+    </Stack>
+  );
+}
+
+function ProfileSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Stack gap="sm">
+      <Heading variant="h5" color={DARK}>
+        {title}
+      </Heading>
+      {children}
+    </Stack>
+  );
+}
+
+function StatCard({
+  value,
+  label,
+  icon,
+}: {
+  value: string;
+  label: string;
+  icon: React.ReactNode;
+}) {
+  return (
+    <Box
+      flex={1}
+      backgroundColor={WHITE}
+   
+      radius="lg"
+      padding="sm"
+      align="center"
+      gap="xs"
+    >
       <Box
-        width={26}
-        height={26}
+        width={38}
+        height={38}
         radius="full"
-        bg={colors.primary[500]}
+        backgroundColor={LIGHT_GREEN}
         align="center"
         justify="center"
       >
-        <AccountIcon name="plus" size={17} color="#FFFFFF" />
+        {icon}
       </Box>
-    </Pressable>
-  );
-}
 
-function AccountSectionCard({ children }: { children: React.ReactNode }) {
-  const { bg, border } = useTheme();
+      <Heading variant="h4" color={GREEN}>
+        {value}
+      </Heading>
 
-  return (
-    <Box
-      bg={bg.surface}
-      radius="xl"
-      borderWidth={1}
-      borderColor={border.default}
-      padding="lg"
-    >
-      {children}
+      <Caption color={MUTED} size="xs">
+        {label}
+      </Caption>
     </Box>
   );
 }
 
-function SectionHeading({ children }: { children: string }) {
-  const { text } = useTheme();
+// Dummy profile data
+const profile = {
+  name: "Jhon Deo",
+  email: "Jhon@example.com",
+  phone: "+92 300 1234567",
+  address: "Faisalabad, Pakistan",
+  memberSince: "January 2027",
+  membership: "Premium Member",
+  avatar: "J",
+};
 
-  return (
-    <Heading variant="h5" color={text.primary} weight="bold">
-      {children}
-    </Heading>
-  );
-}
+// Account statistics
+const accountStats = [
+  {
+    id: "orders",
+    value: "12",
+    label: "Orders",
+    icon: <OrderIcon />,
+  },
+  {
+    id: "wishlist",
+    value: "8",
+    label: "Wishlist",
+    icon: <HeartIcon />,
+  },
+  {
+    id: "membership",
+    value: "Gold",
+    label: "Membership",
+    icon: <UserIcon />,
+  },
+];
 
-function AddNewRow({
-  label,
-  onPress,
-}: {
-  label: string;
-  onPress?: () => void;
-}) {
-  const { colors } = useTheme();
+// Personal information
+const personalInformation = [
+  {
+    id: "name",
+    label: "Full Name",
+    value: profile.name,
+    icon: <UserIcon color={MUTED} />,
+  },
+  {
+    id: "email",
+    label: "Email Address",
+    value: profile.email,
+    icon: (
+      <Body color={GREEN} weight="bold">
+        @
+      </Body>
+    ),
+  },
+  {
+    id: "phone",
+    label: "Phone Number",
+    value: profile.phone,
+    icon: (
+      <Body color={GREEN} weight="bold">
+        #
+      </Body>
+    ),
+  },
+  {
+    id: "address",
+    label: "Address",
+    value: profile.address,
+    icon: <LocationIcon color={MUTED} />,
+  },
+];
 
-  return (
-    <Row align="center" justify="between">
-      <Pressable onPress={onPress}>
-        <Body color={colors.primary[500]} weight="medium">
-          {label}
-        </Body>
-      </Pressable>
+// Shopping menu
+const shoppingItems = [
+  {
+    id: "orders",
+    title: "My Orders",
+    subtitle: "Track and manage your orders",
+    icon: <OrderIcon />,
+  },
+  {
+    id: "wishlist",
+    title: "My Wishlist",
+    subtitle: "Your saved products",
+    icon: <HeartIcon />,
+  },
+  {
+    id: "addresses",
+    title: "My Addresses",
+    subtitle: "Manage delivery addresses",
+    icon: <LocationIcon />,
+  },
+  {
+    id: "payments",
+    title: "Payment Methods",
+    subtitle: "Manage your payment options",
+    icon: <CardIcon />,
+  },
+];
 
-      <AddButton onPress={onPress} />
-    </Row>
-  );
-}
+// Preferences and support menu
+const preferenceItems = [
+  {
+    id: "settings",
+    title: "Account Settings",
+    subtitle: "Manage your account preferences",
+    icon: <SettingsIcon />,
+  },
+  {
+    id: "notifications",
+    title: "Notifications",
+    subtitle: "Manage alerts and notifications",
+    icon: <HelpIcon />,
+  },
+  {
+    id: "help",
+    title: "Help Center",
+    subtitle: "Find answers to common questions",
+    icon: <HelpIcon />,
+  },
+  {
+    id: "contact",
+    title: "Contact Us",
+    subtitle: "Get in touch with our team",
+    icon: <UserIcon />,
+  },
+];
 
-// --------------------------------------------------
-// Mobile Profile Header
-// --------------------------------------------------
-
-function ProfileHeader({
+export default function ProfilePage({
   onEditProfile,
-  nav,
-}: Pick<AccountScreenProps, "onEditProfile" | "nav" | "onMore">) {
-  const { colors } = useTheme();
-
+  onMenuPress,
+  onLogout,
+}: ProfilePageProps) {
   return (
-    <Box
-      bg={colors.primary[500]}
-      paddingTop="3xl"
-      paddingBottom="3xl"
-      paddingX="md"
-    >
-      <Stack align="center" gap="sm">
-        <Row align="center" justify="center" gap="md">
-          <Pressable onPress={() => nav.push("setting")}>
-            <Box
-              width={38}
-              height={38}
-              radius="full"
-              borderWidth={1}
-              borderColor="#FFFFFF55"
-              align="center"
-              justify="center"
-            >
-              <AccountIcon name="settings" color="#FFFFFF" />
-            </Box>
-          </Pressable>
+    <View flex={1} backgroundColor={BG} padding={"lg"} radius="lg">
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <Stack gap="lg">
+          {/* Header */}
+          <Row align="center" justify="between">
+            <Stack gap="2xs">
+              <Heading variant="h2" color={DARK}>
+                My Account
+              </Heading>
 
-          <ProfileAvatar size={86} />
+              <Caption color={MUTED}>
+                Manage your profile and preferences
+              </Caption>
+            </Stack>
 
-          <Pressable onPress={onEditProfile}>
-            <Box
-              width={38}
-              height={38}
-              radius="full"
-              bg={colors.secondary[500]}
-              align="center"
-              justify="center"
-            >
-              <AccountIcon name="edit" color="#FFFFFF" />
-            </Box>
-          </Pressable>
-        </Row>
-
-        <Stack align="center" gap={0}>
-          <Heading
-            variant="h3"
-            color="#FFFFFF"
-            weight="bold"
-            textAlign="center"
-          >
-            Patricia Kennedy
-          </Heading>
-
-          <Body color="#FFFFFF" size="md">
-            patricia@mail.com
-          </Body>
-        </Stack>
-      </Stack>
-    </Box>
-  );
-}
-
-// --------------------------------------------------
-// Desktop Profile Banner
-// --------------------------------------------------
-
-function DesktopProfileBanner({
-  onEditProfile,
-  nav,
-  onMore,
-}: Pick<AccountScreenProps, "onEditProfile" | "nav" | "onMore">) {
-  const { text, border, colors } = useTheme();
-
-  return (
-    <AccountSectionCard>
-      <Row align="center" gap="lg">
-        <ProfileAvatar size={104} />
-
-        <Stack flex={1} gap="xs">
-          <Caption color={colors.primary[500]}>ACCOUNT PROFILE</Caption>
-
-          <Heading variant="h3" color={text.primary} weight="bold">
-            Patricia Kennedy
-          </Heading>
-
-          <Body color={text.secondary}>patricia@mail.com</Body>
-
-          <Caption color={text.secondary}>
-            Manage your personal information and preferences.
-          </Caption>
-        </Stack>
-
-        <Row align="center" gap="sm">
-          <Pressable onPress={() => nav.push("setting")}>
-            <Box
-              width={42}
-              height={42}
-              radius="md"
-              borderWidth={1}
-              borderColor={border.default}
-              align="center"
-              justify="center"
-            >
-              <AccountIcon name="settings" color={text.secondary} />
-            </Box>
-          </Pressable>
-        </Row>
-      </Row>
-    </AccountSectionCard>
-  );
-}
-
-// --------------------------------------------------
-// Address Section
-// --------------------------------------------------
-
-function AddressSection({
-  onEditAddress,
-  onAddAddress,
-}: Pick<AccountScreenProps, "onEditAddress" | "onAddAddress">) {
-  const { text } = useTheme();
-
-  return (
-    <Stack gap="md">
-      <SectionHeading>Address</SectionHeading>
-
-      <Pressable onPress={onEditAddress}>
-        <Row align="center" gap="sm">
-          <Stack flex={1} gap={0}>
-            <Caption color={text.secondary}>Home</Caption>
-
-            <Body color={text.primary} numberOfLines={1}>
-              43 Bourke Street, Newbridge NSW 837 R...
-            </Body>
-          </Stack>
-
-          <AccountIcon name="chevron" color={text.secondary} />
-        </Row>
-      </Pressable>
-
-      <Divider />
-
-      <AddNewRow label="Add new address" onPress={onAddAddress} />
-    </Stack>
-  );
-}
-
-// --------------------------------------------------
-// Payment Cards Section
-// --------------------------------------------------
-
-function PaymentCardsSection({
-  onEditCard,
-  onAddCard,
-}: Pick<AccountScreenProps, "onEditCard" | "onAddCard">) {
-  const { text, border } = useTheme();
-
-  const cards = [
-    {
-      id: "main",
-      title: "Main card",
-      number: "9432 **** **** ****",
-    },
-    {
-      id: "oscar",
-      title: "Oscar’s card",
-      number: "**** 6857",
-    },
-  ];
-
-  return (
-    <Stack gap="md">
-      <SectionHeading>Payment Cards</SectionHeading>
-
-      {cards.map((card, index) => (
-        <React.Fragment key={card.id}>
-          <Pressable onPress={() => onEditCard?.(card.id)}>
-            <Row align="center" gap="sm">
+            <Pressable onPress={() => onMenuPress?.("settings")}>
               <Box
-                width={40}
-                height={40}
-                radius="md"
-                bg={border.default}
+                width={44}
+                height={44}
+                radius="full"
+                backgroundColor={WHITE}
                 align="center"
                 justify="center"
               >
-                <AccountIcon name="card" color={text.secondary} />
+                <SettingsIcon />
               </Box>
-
-              <Stack flex={1} gap={0}>
-                <Body color={text.primary} weight="medium">
-                  {card.title}
-                </Body>
-
-                <Caption color={text.secondary}>{card.number}</Caption>
-              </Stack>
-
-              <AccountIcon name="chevron" color={text.secondary} />
-            </Row>
-          </Pressable>
-
-          {index !== cards.length - 1 && <Divider />}
-        </React.Fragment>
-      ))}
-
-      <Divider />
-
-      <AddNewRow label="Add new card" onPress={onAddCard} />
-    </Stack>
-  );
-}
-
-// --------------------------------------------------
-// Account Preferences Section
-// --------------------------------------------------
-
-function AccountActionsCard({
-  onEditProfile,
-  onSettings,
-}: Pick<AccountScreenProps, "onEditProfile" | "onSettings">) {
-  const { text, border, colors } = useTheme();
-
-  return (
-    <Stack gap="md">
-      <Stack gap={0}>
-        <SectionHeading>Account preferences</SectionHeading>
-
-        <Caption color={text.secondary}>
-          Manage your account and personal details.
-        </Caption>
-      </Stack>
-
-      <Divider />
-
-      <Pressable onPress={onEditProfile}>
-        <Row align="center" gap="sm">
-          <Box
-            width={40}
-            height={40}
-            radius="md"
-            bg={border.default}
-            align="center"
-            justify="center"
-          >
-            <AccountIcon name="user" color={colors.primary[500]} />
-          </Box>
-
-          <Stack flex={1} gap={0}>
-            <Body color={text.primary} weight="medium">
-              Personal information
-            </Body>
-
-            <Caption color={text.secondary}>
-              Update your profile details
-            </Caption>
-          </Stack>
-
-          <AccountIcon name="chevron" color={text.secondary} />
-        </Row>
-      </Pressable>
-
-      <Divider />
-
-      <Pressable onPress={onSettings}>
-        <Row align="center" gap="sm">
-          <Box
-            width={40}
-            height={40}
-            radius="md"
-            bg={border.default}
-            align="center"
-            justify="center"
-          >
-            <AccountIcon name="settings" color={colors.primary[500]} />
-          </Box>
-
-          <Stack flex={1} gap={0}>
-            <Body color={text.primary} weight="medium">
-              Account settings
-            </Body>
-
-            <Caption color={text.secondary}>
-              Manage your account preferences
-            </Caption>
-          </Stack>
-
-          <AccountIcon name="chevron" color={text.secondary} />
-        </Row>
-      </Pressable>
-    </Stack>
-  );
-}
-
-// --------------------------------------------------
-// Main Account Screen
-// --------------------------------------------------
-
-export default function AccountScreen(props: AccountScreenProps) {
-  const { width } = useWindowDimensions();
-  const { bg, text } = useTheme();
-
-  const isDesktop = Platform.OS === "web" && width >= 768;
-  const isWide = Platform.OS === "web" && width >= 1100;
-
-  // ------------------------------------------------
-  // Desktop / Tablet Dashboard
-  // ------------------------------------------------
-
-  if (isDesktop) {
-    return (
-      <View flex={1} width="100%" backgroundColor={bg.canvas}>
-        <Stack gap="lg" padding={isWide ? "2xl" : "lg"}>
-          {/* Page Heading */}
-          <Stack gap={0}>
-            <Heading variant="h2" color={text.primary} weight="bold">
-              My Account
-            </Heading>
-
-            <Body color={text.secondary}>
-              Manage your profile, addresses and payment methods.
-            </Body>
-          </Stack>
+            </Pressable>
+          </Row>
 
           {/* Profile Banner */}
-          <DesktopProfileBanner {...props} />
+          <Box backgroundColor={GREEN} radius="xl" padding="lg" gap="md">
+            <Row align="center" gap="md">
+              <Box
+                width={66}
+                height={66}
+                radius="full"
+                backgroundColor={WHITE}
+                align="center"
+                justify="center"
+              >
+                <Heading variant="h2" color={GREEN}>
+                  {profile.avatar}
+                </Heading>
+              </Box>
 
-          {/* Dashboard Heading */}
-          <Stack gap={0}>
-            <Heading variant="h4" color={text.primary} weight="bold">
-              Account Overview
-            </Heading>
+              <Stack flex={1} gap="xs">
+                <Heading variant="h4" color={WHITE}>
+                  {profile.name}
+                </Heading>
 
-            <Caption color={text.secondary}>
-              Your personal account information in one place.
+                <Body color="#D8E8DD" size="sm">
+                  {profile.email}
+                </Body>
+
+                <Box
+                  width="fit-content"
+                  paddingX="2xs"
+                  paddingY="2xs"
+                  radius="sm"
+                >
+                  <Badge
+                    label={profile.membership}
+                    backgroundColor="#E8F4E9"
+                    textColor={GREEN}
+                    size="sm"
+                  />
+                </Box>
+              </Stack>
+            </Row>
+
+            <Divider color="#47745B" />
+
+            <Row align="center" justify="between">
+              <Stack gap="2xs">
+                <Caption color="#D8E8DD">Member since</Caption>
+
+                <Body color={WHITE} weight="semibold">
+                  {profile.memberSince}
+                </Body>
+              </Stack>
+
+              <Button
+                size="sm"
+                variant="outline"
+                backgroundColor={WHITE}
+                textColor={GREEN}
+                borderColor={WHITE}
+                onPress={onEditProfile}
+              >
+                Edit Profile
+              </Button>
+            </Row>
+          </Box>
+
+          {/* Account Overview */}
+          <ProfileSection title="Account Overview">
+            <Row gap="sm">
+              {accountStats.map((item) => (
+                <StatCard
+                  key={item.id}
+                  value={item.value}
+                  label={item.label}
+                  icon={item.icon}
+                />
+              ))}
+            </Row>
+          </ProfileSection>
+
+          {/* Personal Information */}
+          <ProfileSection title="Personal Information">
+            <Box backgroundColor={WHITE} radius="lg" padding="md" gap="md">
+              <Row align="center" justify="between">
+                <Body color={DARK} weight="semibold">
+                  Your Details
+                </Body>
+
+                <Pressable onPress={onEditProfile}>
+                  <Body color={GREEN} weight="semibold" size="sm">
+                    Edit
+                  </Body>
+                </Pressable>
+              </Row>
+
+              <Divider color={BORDER} />
+
+              <Grid columns={{ base: 1, sm: 1, md: 2 }} gap="md">
+                {personalInformation.map((item, index) => (
+                  <Stack key={item.id} gap="md">
+                    <Row align="center" gap="sm">
+                      <Box width={22} align="center">
+                        {item.icon}
+                      </Box>
+
+                      <Stack flex={1} gap="2xs">
+                        <Caption color={MUTED}>{item.label}</Caption>
+
+                        <Body color={DARK} weight="medium">
+                          {item.value}
+                        </Body>
+                      </Stack>
+                    </Row>
+
+                    {index !== personalInformation.length - 1 && (
+                      <Divider color={BORDER} />
+                    )}
+                  </Stack>
+                ))}
+              </Grid>
+            </Box>
+          </ProfileSection>
+
+          {/* Shopping */}
+          <ProfileSection title="Shopping">
+            <Box backgroundColor={WHITE} radius="lg" padding="md">
+              <Grid columns={{ base: 1, sm: 1, md: 2 }} gap="md">
+                {shoppingItems.map((item, index) => (
+                  <ProfileMenuItem
+                    key={item.id}
+                    title={item.title}
+                    subtitle={item.subtitle}
+                    icon={item.icon}
+                    onPress={() => onMenuPress?.(item.id)}
+                    showDivider={index !== shoppingItems.length - 1}
+                  />
+                ))}
+              </Grid>
+            </Box>
+          </ProfileSection>
+
+          {/* Preferences and Support */}
+          <ProfileSection title="Preferences & Support">
+            <Box backgroundColor={WHITE} radius="lg" padding="md">
+              <Grid columns={{ base: 1, sm: 1, md: 2 }} gap="md">
+                {preferenceItems.map((item, index) => (
+                  <ProfileMenuItem
+                    key={item.id}
+                    title={item.title}
+                    subtitle={item.subtitle}
+                        icon={item.icon}
+                  onPress={() => onMenuPress?.(item.id)}
+                  showDivider={index !== preferenceItems.length - 1}
+                />
+              ))}
+              </Grid>
+            </Box>
+          </ProfileSection>
+
+          {/* Logout */}
+          <Pressable onPress={onLogout}>
+            <Box backgroundColor={WHITE} radius="lg" padding="md">
+              <Row align="center" justify="center" gap="sm">
+                <LogoutIcon />
+
+                <Body color={RED} weight="semibold">
+                  Log Out
+                </Body>
+              </Row>
+            </Box>
+          </Pressable>
+
+          {/* Footer */}
+          <Stack align="center" gap="xs" padding="sm">
+            <Caption color={MUTED}>Pharmacy Store</Caption>
+
+            <Caption color={MUTED} size="xs">
+              Version 1.0.0
+            </Caption>
+
+            <Caption color={MUTED} size="xs">
+              Your health, our priority.
             </Caption>
           </Stack>
-
-          {/* Responsive Dashboard Grid */}
-          <Grid columns={isWide ? 3 : 2} gap="lg">
-            {/* Address */}
-            <AccountSectionCard>
-              <AddressSection {...props} />
-            </AccountSectionCard>
-
-            {/* Payment Cards */}
-            <AccountSectionCard>
-              <PaymentCardsSection {...props} />
-            </AccountSectionCard>
-
-            {/* Account Preferences */}
-            <AccountSectionCard>
-              <AccountActionsCard {...props} />
-            </AccountSectionCard>
-          </Grid>
         </Stack>
-      </View>
-    );
-  }
-
-  // ------------------------------------------------
-  // Mobile Layout
-  // ------------------------------------------------
-
-  return (
-    <View flex={1} width="100%" backgroundColor={bg.surface}>
-      <Stack gap={0}>
-        <ProfileHeader {...props} />
-
-        <Box
-          bg={bg.surface}
-          radius="xl"
-          paddingX="md"
-          paddingTop="lg"
-          paddingBottom="2xl"
-          marginTop={-8}
-        >
-          <AddressSection {...props} />
-
-          <Stack paddingTop="2xl">
-            <PaymentCardsSection {...props} />
-          </Stack>
-
-          <Stack paddingTop="2xl">
-            <AccountActionsCard {...props} />
-          </Stack>
-        </Box>
-      </Stack>
+      </ScrollView>
     </View>
   );
 }

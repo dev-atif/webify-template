@@ -664,13 +664,13 @@ export default function CarWashDetails({ nav }: Props) {
             dots.forEach((dot: any, i: number) => {
                 const isActive = i === idx;
                 dot.style.width = isActive ? "18px" : "6px";
-                dot.style.backgroundColor = isActive ? "#0b4b89" : "rgba(255, 255, 255, 0.7)";
+                dot.style.backgroundColor = isActive ? "#174d32" : "rgba(255, 255, 255, 0.7)";
             });
             const scope = root.parentElement?.querySelector(".slider-thumbs") ? root.parentElement : root;
             const thumbs = scope?.querySelectorAll(".slider-thumb");
             thumbs?.forEach((th: any, i: number) => {
                 const isActive = i === idx;
-                th.style.borderColor = isActive ? ("#0b4b89") : "transparent";
+                th.style.borderColor = isActive ? ("#174d32") : "transparent";
                 th.style.opacity = isActive ? "1" : "0.75";
             });
             const counter = root.querySelector(".slider-counter");
@@ -711,13 +711,13 @@ export default function CarWashDetails({ nav }: Props) {
             dots?.forEach((dot: any, i: number) => {
                 const isActive = i === prevIdx;
                 dot.style.width = isActive ? "18px" : "6px";
-                dot.style.backgroundColor = isActive ? "#0b4b89" : "rgba(255, 255, 255, 0.7)";
+                dot.style.backgroundColor = isActive ? "#174d32" : "rgba(255, 255, 255, 0.7)";
             });
             const scope = root?.parentElement?.querySelector(".slider-thumbs") ? root.parentElement : root;
             const thumbs = scope?.querySelectorAll(".slider-thumb");
             thumbs?.forEach((th: any, i: number) => {
                 const isActive = i === prevIdx;
-                th.style.borderColor = isActive ? ("#0b4b89") : "transparent";
+                th.style.borderColor = isActive ? ("#174d32") : "transparent";
                 th.style.opacity = isActive ? "1" : "0.75";
             });
             const counter = root?.querySelector(".slider-counter");
@@ -760,13 +760,13 @@ export default function CarWashDetails({ nav }: Props) {
             dots?.forEach((dot: any, i: number) => {
                 const isActive = i === nextIdx;
                 dot.style.width = isActive ? "18px" : "6px";
-                dot.style.backgroundColor = isActive ? "#0b4b89" : "rgba(255, 255, 255, 0.7)";
+                dot.style.backgroundColor = isActive ? "#174d32" : "rgba(255, 255, 255, 0.7)";
             });
             const scope = root?.parentElement?.querySelector(".slider-thumbs") ? root.parentElement : root;
             const thumbs = scope?.querySelectorAll(".slider-thumb");
             thumbs?.forEach((th: any, i: number) => {
                 const isActive = i === nextIdx;
-                th.style.borderColor = isActive ? ("#0b4b89") : "transparent";
+                th.style.borderColor = isActive ? ("#174d32") : "transparent";
                 th.style.opacity = isActive ? "1" : "0.75";
             });
             const counter = root?.querySelector(".slider-counter");
@@ -819,13 +819,13 @@ export default function CarWashDetails({ nav }: Props) {
             dots?.forEach((dot: any, i: number) => {
                 const isActive = i === idx;
                 dot.style.width = isActive ? "18px" : "6px";
-                dot.style.backgroundColor = isActive ? "#0b4b89" : "rgba(255, 255, 255, 0.7)";
+                dot.style.backgroundColor = isActive ? "#174d32" : "rgba(255, 255, 255, 0.7)";
             });
             const scope = root?.parentElement?.querySelector(".slider-thumbs") ? root.parentElement : root;
             const thumbs = scope?.querySelectorAll(".slider-thumb");
             thumbs?.forEach((th: any, i: number) => {
                 const isActive = i === idx;
-                th.style.borderColor = isActive ? ("#0b4b89") : "transparent";
+                th.style.borderColor = isActive ? ("#174d32") : "transparent";
                 th.style.opacity = isActive ? "1" : "0.75";
             });
             const counter = root?.querySelector(".slider-counter");
@@ -836,7 +836,7 @@ export default function CarWashDetails({ nav }: Props) {
         width: idx === 0 ? "18px" : "6px",
         height: "6px",
         borderRadius: "3px",
-        backgroundColor: idx === 0 ? "#0b4b89" : "rgba(255,255,255,0.7)",
+        backgroundColor: idx === 0 ? "#174d32" : "rgba(255,255,255,0.7)",
         border: "none",
         cursor: "pointer",
         padding: "0px",

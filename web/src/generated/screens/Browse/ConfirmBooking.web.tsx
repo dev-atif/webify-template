@@ -340,7 +340,7 @@ export default function ReviewBookingScreen({ nav, }: {
         padding: "24px"
     }}>
           <button onClick={handleConfirm} style={{
-        backgroundColor: "#0b4b89",
+        backgroundColor: "#174d32",
         color: "#ffffff",
         border: "none",
         padding: "12px 20px",

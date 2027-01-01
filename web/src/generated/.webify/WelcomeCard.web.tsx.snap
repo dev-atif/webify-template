@@ -63,7 +63,7 @@ export const WelcomeCard = ({ onGetStarted }: WelcomeCardProps) => {
         </p>
 
         <button onClick={onGetStarted} style={{
-        backgroundColor: "#0b4b89",
+        backgroundColor: "#174d32",
         color: text.brand,
         border: "none",
         padding: "10px 16px",

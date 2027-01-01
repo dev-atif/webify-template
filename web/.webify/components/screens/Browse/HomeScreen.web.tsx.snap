@@ -30,7 +30,7 @@ function __WebifyGrid(__props: any) {
   );
 }
 function __WebifyFileUpload(__props: any) {
-  const { label, helperText = "SVG, PNG, JPG, or PDF (max. 10MB)", error, accept = "image/*,.pdf", multiple = false, maxSizeMB = 10, disabled = false, files: controlledFiles, onFilesChange, onUpload, onChange, borderColor, textColor = "#817773", highlightTextColor = "#094074" } = __props;
+  const { label, helperText = "SVG, PNG, JPG, or PDF (max. 10MB)", error, accept = "image/*,.pdf", multiple = false, maxSizeMB = 10, disabled = false, files: controlledFiles, onFilesChange, onUpload, onChange, borderColor, textColor = "#817773", highlightTextColor = "#14412b" } = __props;
   const [internalFiles, setInternalFiles] = React.useState<any[]>([]);
   const [sizeError, setSizeError] = React.useState<string | undefined>(undefined);
   const [isDragOver, setIsDragOver] = React.useState(false);
@@ -71,8 +71,8 @@ function __WebifyFileUpload(__props: any) {
           width: "100%",
           padding: "24px 16px",
           borderRadius: "8px",
-          border: "2px dashed " + (displayedError ? "#ef4444" : isDragOver ? "#0b4b89" : (borderColor ?? "#EAE5DF")),
-          backgroundColor: isDragOver ? "#ebf1f6" : disabled ? "#f8fafc" : "#ffffff",
+          border: "2px dashed " + (displayedError ? "#ef4444" : isDragOver ? "#174d32" : (borderColor ?? "#EAE5DF")),
+          backgroundColor: isDragOver ? "#ecf1ef" : disabled ? "#f8fafc" : "#ffffff",
           opacity: disabled ? 0.5 : 1,
           display: "flex",
           flexDirection: "column",
@@ -96,8 +96,8 @@ function __WebifyFileUpload(__props: any) {
           }}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: disabled ? "not-allowed" : "pointer", zIndex: 10 }}
         />
-        <div style={{ width: "48px", height: "48px", borderRadius: "24px", backgroundColor: "#ebf1f6", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={"#094074"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div style={{ width: "48px", height: "48px", borderRadius: "24px", backgroundColor: "#ecf1ef", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={"#14412b"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="17 8 12 3 7 8" />
             <line x1="12" y1="3" x2="12" y2="15" />
@@ -114,8 +114,8 @@ function __WebifyFileUpload(__props: any) {
           {files.map((f: any) => (
             <div key={f.id} style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "4px", backgroundColor: "#f8fafc", border: "1px solid " + "#EAE5DF" }}>
               <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "8px", flex: 1, minWidth: 0, marginRight: "8px" }}>
-                <div style={{ width: "28px", height: "28px", borderRadius: "4px", backgroundColor: "#ebf1f6", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={"#094074"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <div style={{ width: "28px", height: "28px", borderRadius: "4px", backgroundColor: "#ecf1ef", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={"#14412b"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
                   </svg>

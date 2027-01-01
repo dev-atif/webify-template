@@ -1,15 +1,4 @@
 import React from "react";
-const Platform = { OS: "web", select: (obj: any) => (obj && "web" in obj ? obj.web : obj?.default) };
-function useWindowDimensions() {
-  const [size, setSize] = React.useState(() => typeof window !== "undefined" ? { width: window.innerWidth, height: window.innerHeight, scale: window.devicePixelRatio || 1, fontScale: 1 } : { width: 1024, height: 768, scale: 1, fontScale: 1 });
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onResize = () => setSize({ width: window.innerWidth, height: window.innerHeight, scale: window.devicePixelRatio || 1, fontScale: 1 });
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  return size;
-}
 function __WebifyGrid(__props: any) {
   const { columns = 2, style, children } = __props;
   if (typeof columns === "number" || typeof columns !== "object" || columns === null) {
@@ -30,181 +19,89 @@ function __WebifyGrid(__props: any) {
     </>
   );
 }
-type BottomTabNavHelper = { push: (route: string, params?: Record<string, any>) => void; pop: () => void; popToTop: () => void; reset: (route: string, params?: Record<string, any>) => void; switchTab: (tabId: string) => void; canGoBack: boolean; currentRoute: string; params?: Record<string, any>; stackDepth: number };
-import { useTheme } from "../../../theme.web";
-// --------------------------------------------------
-// Types
-// --------------------------------------------------
-type AccountScreenProps = {
-    nav: BottomTabNavHelper;
+const GREEN = "#174D32";
+const DARK = "#173A2B";
+const LIGHT_GREEN = "#EAF5E9";
+const MUTED = "#78877D";
+const BORDER = "#E8EDE9";
+const WHITE = "#FFFFFF";
+const BG = "#F8FAF8";
+const RED = "#DC4545";
+interface ProfilePageProps {
     onEditProfile?: () => void;
-    onEditAddress?: () => void;
-    onAddAddress?: () => void;
-    onEditCard?: (cardId: string) => void;
-    onAddCard?: () => void;
-    onSettings?: () => void;
-    onMore?: () => void;
-};
-type IconName = "settings" | "edit" | "more" | "plus" | "chevron" | "map" | "card" | "user";
-type AccountIconProps = {
-    name: IconName;
-    size?: number;
+    onMenuPress?: (id: string) => void;
+    onLogout?: () => void;
+}
+interface IconProps {
     color?: string;
-};
-// --------------------------------------------------
-// SVG Icons
-// --------------------------------------------------
-function AccountIcon({ name, size = 20, color = "#000000" }: AccountIconProps) {
-    const common = {
-        stroke: color,
-        strokeWidth: 1.8,
-        strokeLinecap: "round" as const,
-        strokeLinejoin: "round" as const,
-        fill: "none" as const,
-    };
-    return (<svg width={size} height={size} viewBox="0 0 24 24">
-      {name === "settings" && (<path {...common} d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.4-2.4 1a7.8 7.8 0 0 0-1.7-1L15 3.5h-4L10.6 6a7.8 7.8 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7.8 7.8 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.8 7.8 0 0 0 1.7-1l2.4 1 2-3.4-2.1-1.4Z"/>)}
-
-      {name === "edit" && (<>
-          <path {...common} d="m14 6 4 4"/>
-          <path {...common} d="M4 20l4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"/>
-        </>)}
-
-      {name === "more" && (<>
-          <circle cx="5" cy="12" r="1.4" fill={color} stroke="none"/>
-          <circle cx="12" cy="12" r="1.4" fill={color} stroke="none"/>
-          <circle cx="19" cy="12" r="1.4" fill={color} stroke="none"/>
-        </>)}
-
-      {name === "plus" && (<path {...common} d="M12 5v14M5 12h14" strokeWidth={2.5}/>)}
-
-      {name === "chevron" && <path {...common} d="m9 18 6-6-6-6"/>}
-
-      {name === "map" && (<>
-          <path {...common} d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/>
-          <path {...common} d="M9 3v15M15 6v15"/>
-        </>)}
-
-      {name === "card" && (<>
-          <RectIcon color={color}/>
-        </>)}
-
-      {name === "user" && (<>
-          <circle {...common} cx="12" cy="8" r="4"/>
-          <path {...common} d="M4 21a8 8 0 0 1 16 0"/>
-        </>)}
+    size?: number;
+}
+interface ProfileMenuItemProps {
+    title: string;
+    subtitle: string;
+    icon: React.ReactNode;
+    onPress?: () => void;
+    showDivider?: boolean;
+}
+function UserIcon({ color = GREEN, size = 22 }: IconProps) {
+    return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="8" r="4" stroke={color} strokeWidth="1.8"/>
+      <path d="M4 21C4 16.8 7.6 14 12 14C16.4 14 20 16.8 20 21" stroke={color} strokeWidth="1.8" strokeLinecap="round"/>
     </svg>);
 }
-function RectIcon({ color }: {
-    color: string;
-}) {
-    return (<>
-      <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Z" stroke={color} strokeWidth={1.8} fill="none"/>
-      <path d="M3 9h18M7 15h4" stroke={color} strokeWidth={1.8} strokeLinecap="round"/>
-    </>);
+function OrderIcon({ color = GREEN, size = 22 }: IconProps) {
+    return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <rect x="4" y="3" width="16" height="18" rx="2" stroke={color} strokeWidth="1.8"/>
+      <path d="M8 8H16M8 12H16M8 16H13" stroke={color} strokeWidth="1.8" strokeLinecap="round"/>
+    </svg>);
 }
-// --------------------------------------------------
-// Reusable Components
-// --------------------------------------------------
-function ProfileAvatar({ size }: {
-    size: number;
-}) {
-    const { bg, colors } = useTheme();
-    return (<figure style={{
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        margin: "0",
-        flexShrink: "0",
-        borderRadius: "9999px",
-        overflow: "hidden",
-        backgroundColor: "#e5e7eb",
-        fontWeight: "600",
-        color: "#4b5563",
-        width: "56px",
-        height: "56px"
-    }}>
-      <img src={"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6YRNS1bEGyBvCXgDqPhGwPiaJimtS-XEgc1BeBdQc3VNZKXx23enW5ho&s=10"} alt="Patricia Kennedy" style={{
-        width: "100%",
-        height: "100%",
-        objectFit: "cover",
-        display: "block"
-    }}/>
-    </figure>);
+function LocationIcon({ color = GREEN, size = 22 }: IconProps) {
+    return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <path d="M20 10C20 15 12 22 12 22S4 15 4 10C4 5.6 7.6 2 12 2S20 5.6 20 10Z" stroke={color} strokeWidth="1.8"/>
+      <circle cx="12" cy="10" r="2.5" stroke={color} strokeWidth="1.8"/>
+    </svg>);
 }
-function AddButton({ onPress }: {
-    onPress?: () => void;
-}) {
-    const { colors } = useTheme();
-    return (<button onClick={onPress} style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        padding: "0",
-        boxSizing: "border-box",
-        minWidth: 0,
-        cursor: "pointer",
-        border: "none",
-        backgroundColor: "transparent",
-        textAlign: "left",
-        fontFamily: "inherit",
-        color: "inherit"
-    }}>
-      <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        borderRadius: "9999px",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "26px",
-        height: "26px",
-        backgroundColor: colors.primary[500]
-    }}>
-        <AccountIcon name="plus" size={17} color="#FFFFFF"/>
-      </div>
-    </button>);
+function CardIcon({ color = GREEN, size = 22 }: IconProps) {
+    return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <rect x="2" y="5" width="20" height="14" rx="2" stroke={color} strokeWidth="1.8"/>
+      <path d="M2 10H22" stroke={color} strokeWidth="1.8"/>
+      <path d="M6 15H10" stroke={color} strokeWidth="1.8" strokeLinecap="round"/>
+    </svg>);
 }
-function AccountSectionCard({ children }: {
-    children: React.ReactNode;
-}) {
-    const { bg, border } = useTheme();
+function HeartIcon({ color = GREEN, size = 22 }: IconProps) {
+    return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <path d="M20.8 4.6C18.8 2.6 15.5 2.6 13.5 4.6L12 6.1L10.5 4.6C8.5 2.6 5.2 2.6 3.2 4.6C1.2 6.6 1.2 9.9 3.2 11.9L12 20.5L20.8 11.9C22.8 9.9 22.8 6.6 20.8 4.6Z" stroke={color} strokeWidth="1.8" strokeLinejoin="round"/>
+    </svg>);
+}
+function HelpIcon({ color = GREEN, size = 22 }: IconProps) {
+    return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="9" stroke={color} strokeWidth="1.8"/>
+      <path d="M9.5 9C9.5 7.6 10.5 6.7 12 6.7C13.5 6.7 14.5 7.6 14.5 9C14.5 10.3 13.7 10.8 12.8 11.4C12.1 11.9 12 12.3 12 13" stroke={color} strokeWidth="1.8" strokeLinecap="round"/>
+      <circle cx="12" cy="16.5" r="0.9" fill={color}/>
+    </svg>);
+}
+function SettingsIcon({ color = GREEN, size = 22 }: IconProps) {
+    return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="3" stroke={color} strokeWidth="1.8"/>
+      <path d="M19.4 15A1.7 1.7 0 0 0 19.7 17L19.8 17.1L17.1 19.8L17 19.7A1.7 1.7 0 0 0 15 19.4A1.7 1.7 0 0 0 14 21H10A1.7 1.7 0 0 0 9 19.4A1.7 1.7 0 0 0 7 19.7L6.9 19.8L4.2 17.1L4.3 17A1.7 1.7 0 0 0 4.6 15A1.7 1.7 0 0 0 3 14H2V10H3A1.7 1.7 0 0 0 4.6 9A1.7 1.7 0 0 0 4.3 7L4.2 6.9L6.9 4.2L7 4.3A1.7 1.7 0 0 0 9 4.6A1.7 1.7 0 0 0 10 3H14A1.7 1.7 0 0 0 15 4.6A1.7 1.7 0 0 0 17 4.3L17.1 4.2L19.8 6.9L19.7 7A1.7 1.7 0 0 0 19.4 9A1.7 1.7 0 0 0 21 10H22V14H21A1.7 1.7 0 0 0 19.4 15Z" stroke={color} strokeWidth="1.4" strokeLinejoin="round"/>
+    </svg>);
+}
+function ChevronIcon({ color = MUTED, size = 18 }: IconProps) {
+    return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <path d="M9 18L15 12L9 6" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>);
+}
+function LogoutIcon({ color = RED, size = 22 }: IconProps) {
+    return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <path d="M10 17L15 12L10 7M15 12H3" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M12 3H19C20.1 3 21 3.9 21 5V19C21 20.1 20.1 21 19 21H12" stroke={color} strokeWidth="1.8" strokeLinecap="round"/>
+    </svg>);
+}
+function ProfileMenuItem({ title, subtitle, icon, onPress, showDivider = true, }: ProfileMenuItemProps) {
     return (<div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
-        padding: "24px",
-        borderRadius: "16px",
-        backgroundColor: bg.surface,
-        borderColor: border.default,
-        borderWidth: "1px",
-        borderStyle: "solid"
-    }}>
-      {children}
-    </div>);
-}
-function SectionHeading({ children }: {
-    children: string;
-}) {
-    const { text } = useTheme();
-    return (<h5 style={{
-        fontFamily: "Parkinsans",
-        fontWeight: "700",
-        color: text.primary
-    }}>
-      {children}
-    </h5>);
-}
-function AddNewRow({ label, onPress, }: {
-    label: string;
-    onPress?: () => void;
-}) {
-    const { colors } = useTheme();
-    return (<div style={{
-        display: "flex",
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between"
+        minWidth: 0
     }}>
       <button onClick={onPress} style={{
         display: "flex",
@@ -220,710 +117,716 @@ function AddNewRow({ label, onPress, }: {
         fontFamily: "inherit",
         color: "inherit"
     }}>
-        <p style={{
-        fontFamily: "Parkinsans",
-        fontWeight: "500",
-        color: colors.primary[500]
+        <div style={{
+        display: "flex",
+        flexDirection: "row",
+        paddingTop: "8px",
+        paddingBottom: "8px",
+        gap: "16px",
+        alignItems: "center"
     }}>
-          {label}
-        </p>
+          <div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: "0px",
+        borderRadius: "12px",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "42px",
+        height: "42px",
+        backgroundColor: LIGHT_GREEN
+    }}>
+            {icon}
+          </div>
+
+          <div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: "0px",
+        gap: "2px",
+        flex: 1
+    }}>
+            <p style={{
+        fontFamily: "Parkinsans",
+        fontSize: "15px",
+        fontWeight: "600",
+        color: DARK
+    }}>
+              {title}
+            </p>
+
+            <span style={{
+        fontFamily: "Parkinsans",
+        fontSize: "13px",
+        color: MUTED
+    }}>
+              {subtitle}
+            </span>
+          </div>
+
+          <ChevronIcon />
+        </div>
       </button>
 
-      <AddButton onPress={onPress}/>
+      {showDivider && <hr color={BORDER} style={{
+        border: "none",
+        margin: "8px 0",
+        width: "100%",
+        borderTop: "1px solid " + BORDER
+    }}/>}
     </div>);
 }
-// --------------------------------------------------
-// Mobile Profile Header
-// --------------------------------------------------
-function ProfileHeader({ onEditProfile, nav, }: Pick<AccountScreenProps, "onEditProfile" | "nav" | "onMore">) {
-    const { colors } = useTheme();
+function ProfileSection({ title, children, }: {
+    title: string;
+    children: React.ReactNode;
+}) {
     return (<div style={{
         display: "flex",
         flexDirection: "column",
         minWidth: 0,
-        paddingLeft: "16px",
-        paddingRight: "16px",
-        paddingTop: "64px",
-        paddingBottom: "64px",
-        backgroundColor: colors.primary[500]
+        gap: "8px"
+    }}>
+      <h5 style={{
+        fontFamily: "Parkinsans",
+        color: DARK
+    }}>
+        {title}
+      </h5>
+      {children}
+    </div>);
+}
+function StatCard({ value, label, icon, }: {
+    value: string;
+    label: string;
+    icon: React.ReactNode;
+}) {
+    return (<div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: 0,
+        padding: "8px",
+        gap: "4px",
+        borderRadius: "12px",
+        alignItems: "center",
+        flex: 1,
+        backgroundColor: WHITE
     }}>
       <div style={{
         display: "flex",
         flexDirection: "column",
         minWidth: "0px",
-        gap: "8px",
-        alignItems: "center"
+        borderRadius: "9999px",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "38px",
+        height: "38px",
+        backgroundColor: LIGHT_GREEN
+    }}>
+        {icon}
+      </div>
+
+      <h4 style={{
+        fontFamily: "Parkinsans",
+        color: GREEN
+    }}>
+        {value}
+      </h4>
+
+      <span style={{
+        fontFamily: "Parkinsans",
+        fontSize: "11px",
+        color: MUTED
+    }}>
+        {label}
+      </span>
+    </div>);
+}
+// Dummy profile data
+const profile = {
+    name: "Jhon Deo",
+    email: "Jhon@example.com",
+    phone: "+92 300 1234567",
+    address: "Faisalabad, Pakistan",
+    memberSince: "January 2027",
+    membership: "Premium Member",
+    avatar: "J",
+};
+// Account statistics
+const accountStats = [
+    {
+        id: "orders",
+        value: "12",
+        label: "Orders",
+        icon: <OrderIcon />,
+    },
+    {
+        id: "wishlist",
+        value: "8",
+        label: "Wishlist",
+        icon: <HeartIcon />,
+    },
+    {
+        id: "membership",
+        value: "Gold",
+        label: "Membership",
+        icon: <UserIcon />,
+    },
+];
+// Personal information
+const personalInformation = [
+    {
+        id: "name",
+        label: "Full Name",
+        value: profile.name,
+        icon: <UserIcon color={MUTED}/>,
+    },
+    {
+        id: "email",
+        label: "Email Address",
+        value: profile.email,
+        icon: (<p style={{
+            fontFamily: "Parkinsans",
+            fontWeight: "700",
+            color: GREEN
+        }}>
+        @
+      </p>),
+    },
+    {
+        id: "phone",
+        label: "Phone Number",
+        value: profile.phone,
+        icon: (<p style={{
+            fontFamily: "Parkinsans",
+            fontWeight: "700",
+            color: GREEN
+        }}>
+        #
+      </p>),
+    },
+    {
+        id: "address",
+        label: "Address",
+        value: profile.address,
+        icon: <LocationIcon color={MUTED}/>,
+    },
+];
+// Shopping menu
+const shoppingItems = [
+    {
+        id: "orders",
+        title: "My Orders",
+        subtitle: "Track and manage your orders",
+        icon: <OrderIcon />,
+    },
+    {
+        id: "wishlist",
+        title: "My Wishlist",
+        subtitle: "Your saved products",
+        icon: <HeartIcon />,
+    },
+    {
+        id: "addresses",
+        title: "My Addresses",
+        subtitle: "Manage delivery addresses",
+        icon: <LocationIcon />,
+    },
+    {
+        id: "payments",
+        title: "Payment Methods",
+        subtitle: "Manage your payment options",
+        icon: <CardIcon />,
+    },
+];
+// Preferences and support menu
+const preferenceItems = [
+    {
+        id: "settings",
+        title: "Account Settings",
+        subtitle: "Manage your account preferences",
+        icon: <SettingsIcon />,
+    },
+    {
+        id: "notifications",
+        title: "Notifications",
+        subtitle: "Manage alerts and notifications",
+        icon: <HelpIcon />,
+    },
+    {
+        id: "help",
+        title: "Help Center",
+        subtitle: "Find answers to common questions",
+        icon: <HelpIcon />,
+    },
+    {
+        id: "contact",
+        title: "Contact Us",
+        subtitle: "Get in touch with our team",
+        icon: <UserIcon />,
+    },
+];
+export default function ProfilePage({ onEditProfile, onMenuPress, onLogout, }: ProfilePageProps) {
+    return (<div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: 0,
+        padding: "24px",
+        borderRadius: "12px",
+        flex: 1,
+        backgroundColor: BG
+    }}>
+      <div style={{
+        overflowY: "auto",
+        display: "flex",
+        flexDirection: "column"
     }}>
         <div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: "0px",
+        gap: "24px"
+    }}>
+          {/* Header */}
+          <div style={{
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between"
+    }}>
+            <div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: "0px",
+        gap: "2px"
+    }}>
+              <h2 style={{
+        fontFamily: "Parkinsans",
+        color: DARK
+    }}>
+                My Account
+              </h2>
+
+              <span style={{
+        fontFamily: "Parkinsans",
+        color: MUTED
+    }}>
+                Manage your profile and preferences
+              </span>
+            </div>
+
+            <button onClick={() => onMenuPress?.("settings")} style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "stretch",
+        padding: "0",
+        boxSizing: "border-box",
+        minWidth: "0px",
+        cursor: "pointer",
+        border: "none",
+        backgroundColor: "transparent",
+        textAlign: "left",
+        fontFamily: "inherit",
+        color: "inherit"
+    }}>
+              <div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: "0px",
+        borderRadius: "9999px",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "44px",
+        height: "44px",
+        backgroundColor: WHITE
+    }}>
+                <SettingsIcon />
+              </div>
+            </button>
+          </div>
+
+          {/* Profile Banner */}
+          <div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: "0px",
+        padding: "24px",
+        gap: "16px",
+        borderRadius: "16px",
+        backgroundColor: GREEN
+    }}>
+            <div style={{
         display: "flex",
         flexDirection: "row",
         gap: "16px",
-        alignItems: "center",
-        justifyContent: "center"
+        alignItems: "center"
     }}>
-          <button onClick={() => nav.push("setting")} style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        padding: "0",
-        boxSizing: "border-box",
-        minWidth: "0px",
-        cursor: "pointer",
-        border: "none",
-        backgroundColor: "transparent",
-        textAlign: "left",
-        fontFamily: "inherit",
-        color: "inherit"
-    }}>
-            <div style={{
+              <div style={{
         display: "flex",
         flexDirection: "column",
         minWidth: "0px",
         borderRadius: "9999px",
         alignItems: "center",
         justifyContent: "center",
-        width: "38px",
-        height: "38px",
-        borderColor: "#FFFFFF55",
-        borderWidth: "1px",
-        borderStyle: "solid"
+        width: "66px",
+        height: "66px",
+        backgroundColor: WHITE
     }}>
-              <AccountIcon name="settings" color="#FFFFFF"/>
-            </div>
-          </button>
-
-          <ProfileAvatar size={86}/>
-
-          <button onClick={onEditProfile} style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        padding: "0",
-        boxSizing: "border-box",
-        minWidth: "0px",
-        cursor: "pointer",
-        border: "none",
-        backgroundColor: "transparent",
-        textAlign: "left",
-        fontFamily: "inherit",
-        color: "inherit"
-    }}>
-            <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        borderRadius: "9999px",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "38px",
-        height: "38px",
-        backgroundColor: colors.secondary[500]
-    }}>
-              <AccountIcon name="edit" color="#FFFFFF"/>
-            </div>
-          </button>
-        </div>
-
-        <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        gap: "0px",
-        alignItems: "center"
-    }}>
-          <h3 style={{
+                <h2 style={{
         fontFamily: "Parkinsans",
-        fontWeight: "700",
-        color: "#FFFFFF",
-        textAlign: "center"
+        color: GREEN
     }}>
-            Patricia Kennedy
-          </h3>
+                  {profile.avatar}
+                </h2>
+              </div>
 
-          <p style={{
-        fontFamily: "Parkinsans",
-        fontSize: "15px",
-        color: "#FFFFFF"
-    }}>
-            patricia@mail.com
-          </p>
-        </div>
-      </div>
-    </div>);
-}
-// --------------------------------------------------
-// Desktop Profile Banner
-// --------------------------------------------------
-function DesktopProfileBanner({ onEditProfile, nav, onMore, }: Pick<AccountScreenProps, "onEditProfile" | "nav" | "onMore">) {
-    const { text, border, colors } = useTheme();
-    return (<AccountSectionCard>
-      <div style={{
-        display: "flex",
-        flexDirection: "row",
-        gap: "24px",
-        alignItems: "center"
-    }}>
-        <ProfileAvatar size={104}/>
-
-        <div style={{
+              <div style={{
         display: "flex",
         flexDirection: "column",
         minWidth: "0px",
         gap: "4px",
         flex: 1
     }}>
-          <span style={{
+                <h4 style={{
         fontFamily: "Parkinsans",
-        color: colors.primary[500]
-    }}>ACCOUNT PROFILE</span>
+        color: WHITE
+    }}>
+                  {profile.name}
+                </h4>
 
-          <h3 style={{
+                <p style={{
         fontFamily: "Parkinsans",
-        fontWeight: "700",
-        color: text.primary
+        fontSize: "13px",
+        color: "#D8E8DD"
     }}>
-            Patricia Kennedy
-          </h3>
+                  {profile.email}
+                </p>
 
-          <p style={{
-        fontFamily: "Parkinsans",
-        color: text.secondary
-    }}>patricia@mail.com</p>
-
-          <span style={{
-        fontFamily: "Parkinsans",
-        color: text.secondary
-    }}>
-            Manage your personal information and preferences.
-          </span>
-        </div>
-
-        <div style={{
-        display: "flex",
-        flexDirection: "row",
-        gap: "8px",
-        alignItems: "center"
-    }}>
-          <button onClick={() => nav.push("setting")} style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        padding: "0",
-        boxSizing: "border-box",
-        minWidth: "0px",
-        cursor: "pointer",
-        border: "none",
-        backgroundColor: "transparent",
-        textAlign: "left",
-        fontFamily: "inherit",
-        color: "inherit"
-    }}>
-            <div style={{
+                <div style={{
         display: "flex",
         flexDirection: "column",
         minWidth: "0px",
-        borderRadius: "8px",
+        paddingLeft: "2px",
+        paddingRight: "2px",
+        paddingTop: "2px",
+        paddingBottom: "2px",
+        borderRadius: "4px",
+        width: "fit-content"
+    }}>
+                  <span style={{
+        display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        width: "42px",
-        height: "42px",
-        borderColor: border.default,
-        borderWidth: "1px",
-        borderStyle: "solid"
-    }}>
-              <AccountIcon name="settings" color={text.secondary}/>
+        borderRadius: "9999px",
+        fontWeight: "600",
+        whiteSpace: "nowrap",
+        flexShrink: "0",
+        backgroundColor: "#E8F4E9",
+        color: GREEN,
+        fontFamily: "Parkinsans",
+        fontSize: "12px",
+        padding: "2px 8px"
+    }}>{profile.membership}</span>
+                </div>
+              </div>
             </div>
-          </button>
-        </div>
-      </div>
-    </AccountSectionCard>);
-}
-// --------------------------------------------------
-// Address Section
-// --------------------------------------------------
-function AddressSection({ onEditAddress, onAddAddress, }: Pick<AccountScreenProps, "onEditAddress" | "onAddAddress">) {
-    const { text } = useTheme();
-    return (<div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        gap: "16px"
-    }}>
-      <SectionHeading>Address</SectionHeading>
 
-      <button onClick={onEditAddress} style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        padding: "0",
-        boxSizing: "border-box",
-        minWidth: "0px",
-        cursor: "pointer",
-        border: "none",
-        backgroundColor: "transparent",
-        textAlign: "left",
-        fontFamily: "inherit",
-        color: "inherit"
-    }}>
-        <div style={{
-        display: "flex",
-        flexDirection: "row",
-        gap: "8px",
-        alignItems: "center"
-    }}>
-          <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        gap: "0px",
-        flex: 1
-    }}>
-            <span style={{
-        fontFamily: "Parkinsans",
-        color: text.secondary
-    }}>Home</span>
-
-            <p style={{
-        fontFamily: "Parkinsans",
-        color: text.primary,
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap"
-    }}>
-              43 Bourke Street, Newbridge NSW 837 R...
-            </p>
-          </div>
-
-          <AccountIcon name="chevron" color={text.secondary}/>
-        </div>
-      </button>
-
-      <hr style={{
+            <hr color="#47745B" style={{
         border: "none",
         margin: "8px 0",
         width: "100%",
-        borderTop: "1px solid #EAE5DF"
+        borderTop: "1px solid #47745B"
     }}/>
 
-      <AddNewRow label="Add new address" onPress={onAddAddress}/>
-    </div>);
-}
-// --------------------------------------------------
-// Payment Cards Section
-// --------------------------------------------------
-function PaymentCardsSection({ onEditCard, onAddCard, }: Pick<AccountScreenProps, "onEditCard" | "onAddCard">) {
-    const { text, border } = useTheme();
-    const cards = [
-        {
-            id: "main",
-            title: "Main card",
-            number: "9432 **** **** ****",
-        },
-        {
-            id: "oscar",
-            title: "Oscar’s card",
-            number: "**** 6857",
-        },
-    ];
-    return (<div style={{
+            <div style={{
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between"
+    }}>
+              <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
+        gap: "2px"
+    }}>
+                <span style={{
+        fontFamily: "Parkinsans",
+        color: "#D8E8DD"
+    }}>Member since</span>
+
+                <p style={{
+        fontFamily: "Parkinsans",
+        fontWeight: "600",
+        color: WHITE
+    }}>
+                  {profile.memberSince}
+                </p>
+              </div>
+
+              <button onClick={onEditProfile} style={{
+        backgroundColor: WHITE,
+        color: GREEN,
+        borderWidth: "1.5px",
+        borderStyle: "solid",
+        borderColor: WHITE,
+        padding: "6px 12px",
+        fontSize: "14px",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        boxSizing: "border-box",
+        cursor: "pointer",
+        fontWeight: "600",
+        borderRadius: "8px",
+        whiteSpace: "nowrap",
+        flexShrink: "0",
+        fontFamily: "Parkinsans"
+    }}>
+                Edit Profile
+              </button>
+            </div>
+          </div>
+
+          {/* Account Overview */}
+          <ProfileSection title="Account Overview">
+            <div style={{
+        display: "flex",
+        flexDirection: "row",
+        gap: "8px"
+    }}>
+              {accountStats.map((item) => (<StatCard key={item.id} value={item.value} label={item.label} icon={item.icon}/>))}
+            </div>
+          </ProfileSection>
+
+          {/* Personal Information */}
+          <ProfileSection title="Personal Information">
+            <div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: "0px",
+        padding: "16px",
+        gap: "16px",
+        borderRadius: "12px",
+        backgroundColor: WHITE
+    }}>
+              <div style={{
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between"
+    }}>
+                <p style={{
+        fontFamily: "Parkinsans",
+        fontWeight: "600",
+        color: DARK
+    }}>
+                  Your Details
+                </p>
+
+                <button onClick={onEditProfile} style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "stretch",
+        padding: "0",
+        boxSizing: "border-box",
+        minWidth: "0px",
+        cursor: "pointer",
+        border: "none",
+        backgroundColor: "transparent",
+        textAlign: "left",
+        fontFamily: "inherit",
+        color: "inherit"
+    }}>
+                  <p style={{
+        fontFamily: "Parkinsans",
+        fontSize: "13px",
+        fontWeight: "600",
+        color: GREEN
+    }}>
+                    Edit
+                  </p>
+                </button>
+              </div>
+
+              <hr color={BORDER} style={{
+        border: "none",
+        margin: "8px 0",
+        width: "100%",
+        borderTop: "1px solid " + BORDER
+    }}/>
+
+              <__WebifyGrid columns={{ base: 1, sm: 1, md: 2 }} style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(520px, 1fr))",
         gap: "16px"
     }}>
-      <SectionHeading>Payment Cards</SectionHeading>
-
-      {cards.map((card, index) => (<React.Fragment key={card.id}>
-          <button onClick={() => onEditCard?.(card.id)} style={{
+                {personalInformation.map((item, index) => (<div key={item.id} style={{
             display: "flex",
             flexDirection: "column",
-            alignItems: "stretch",
-            padding: "0",
-            boxSizing: "border-box",
             minWidth: "0px",
-            cursor: "pointer",
-            border: "none",
-            backgroundColor: "transparent",
-            textAlign: "left",
-            fontFamily: "inherit",
-            color: "inherit"
+            gap: "16px"
         }}>
-            <div style={{
+                    <div style={{
             display: "flex",
             flexDirection: "row",
             gap: "8px",
             alignItems: "center"
         }}>
-              <div style={{
+                      <div style={{
             display: "flex",
             flexDirection: "column",
             minWidth: "0px",
-            borderRadius: "8px",
             alignItems: "center",
-            justifyContent: "center",
-            width: "40px",
-            height: "40px",
-            backgroundColor: border.default
+            width: "22px"
         }}>
-                <AccountIcon name="card" color={text.secondary}/>
-              </div>
+                        {item.icon}
+                      </div>
 
-              <div style={{
+                      <div style={{
             display: "flex",
             flexDirection: "column",
             minWidth: "0px",
-            gap: "0px",
+            gap: "2px",
             flex: 1
         }}>
-                <p style={{
+                        <span style={{
+            fontFamily: "Parkinsans",
+            color: MUTED
+        }}>{item.label}</span>
+
+                        <p style={{
             fontFamily: "Parkinsans",
             fontWeight: "500",
-            color: text.primary
+            color: DARK
         }}>
-                  {card.title}
+                          {item.value}
+                        </p>
+                      </div>
+                    </div>
+
+                    {index !== personalInformation.length - 1 && (<hr color={BORDER} style={{
+                border: "none",
+                margin: "8px 0",
+                width: "100%",
+                borderTop: "1px solid " + BORDER
+            }}/>)}
+                  </div>))}
+              </__WebifyGrid>
+            </div>
+          </ProfileSection>
+
+          {/* Shopping */}
+          <ProfileSection title="Shopping">
+            <div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: "0px",
+        padding: "16px",
+        borderRadius: "12px",
+        backgroundColor: WHITE
+    }}>
+              <__WebifyGrid columns={{ base: 1, sm: 1, md: 2 }} style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(520px, 1fr))",
+        gap: "16px"
+    }}>
+                {shoppingItems.map((item, index) => (<ProfileMenuItem key={item.id} title={item.title} subtitle={item.subtitle} icon={item.icon} onPress={() => onMenuPress?.(item.id)} showDivider={index !== shoppingItems.length - 1}/>))}
+              </__WebifyGrid>
+            </div>
+          </ProfileSection>
+
+          {/* Preferences and Support */}
+          <ProfileSection title="Preferences & Support">
+            <div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: "0px",
+        padding: "16px",
+        borderRadius: "12px",
+        backgroundColor: WHITE
+    }}>
+              <__WebifyGrid columns={{ base: 1, sm: 1, md: 2 }} style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(520px, 1fr))",
+        gap: "16px"
+    }}>
+                {preferenceItems.map((item, index) => (<ProfileMenuItem key={item.id} title={item.title} subtitle={item.subtitle} icon={item.icon} onPress={() => onMenuPress?.(item.id)} showDivider={index !== preferenceItems.length - 1}/>))}
+              </__WebifyGrid>
+            </div>
+          </ProfileSection>
+
+          {/* Logout */}
+          <button onClick={onLogout} style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "stretch",
+        padding: "0",
+        boxSizing: "border-box",
+        minWidth: "0px",
+        cursor: "pointer",
+        border: "none",
+        backgroundColor: "transparent",
+        textAlign: "left",
+        fontFamily: "inherit",
+        color: "inherit"
+    }}>
+            <div style={{
+        display: "flex",
+        flexDirection: "column",
+        minWidth: "0px",
+        padding: "16px",
+        borderRadius: "12px",
+        backgroundColor: WHITE
+    }}>
+              <div style={{
+        display: "flex",
+        flexDirection: "row",
+        gap: "8px",
+        alignItems: "center",
+        justifyContent: "center"
+    }}>
+                <LogoutIcon />
+
+                <p style={{
+        fontFamily: "Parkinsans",
+        fontWeight: "600",
+        color: RED
+    }}>
+                  Log Out
                 </p>
-
-                <span style={{
-            fontFamily: "Parkinsans",
-            color: text.secondary
-        }}>{card.number}</span>
               </div>
-
-              <AccountIcon name="chevron" color={text.secondary}/>
             </div>
           </button>
 
-          {index !== cards.length - 1 && <hr style={{
-            border: "none",
-            margin: "8px 0",
-            width: "100%",
-            borderTop: "1px solid #EAE5DF"
-        }}/>}
-        </React.Fragment>))}
-
-      <hr style={{
-        border: "none",
-        margin: "8px 0",
-        width: "100%",
-        borderTop: "1px solid #EAE5DF"
-    }}/>
-
-      <AddNewRow label="Add new card" onPress={onAddCard}/>
-    </div>);
-}
-// --------------------------------------------------
-// Account Preferences Section
-// --------------------------------------------------
-function AccountActionsCard({ onEditProfile, onSettings, }: Pick<AccountScreenProps, "onEditProfile" | "onSettings">) {
-    const { text, border, colors } = useTheme();
-    return (<div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        gap: "16px"
-    }}>
-      <div style={{
+          {/* Footer */}
+          <div style={{
         display: "flex",
         flexDirection: "column",
         minWidth: "0px",
-        gap: "0px"
-    }}>
-        <SectionHeading>Account preferences</SectionHeading>
-
-        <span style={{
-        fontFamily: "Parkinsans",
-        color: text.secondary
-    }}>
-          Manage your account and personal details.
-        </span>
-      </div>
-
-      <hr style={{
-        border: "none",
-        margin: "8px 0",
-        width: "100%",
-        borderTop: "1px solid #EAE5DF"
-    }}/>
-
-      <button onClick={onEditProfile} style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        padding: "0",
-        boxSizing: "border-box",
-        minWidth: "0px",
-        cursor: "pointer",
-        border: "none",
-        backgroundColor: "transparent",
-        textAlign: "left",
-        fontFamily: "inherit",
-        color: "inherit"
-    }}>
-        <div style={{
-        display: "flex",
-        flexDirection: "row",
-        gap: "8px",
+        padding: "8px",
+        gap: "4px",
         alignItems: "center"
     }}>
-          <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        borderRadius: "8px",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "40px",
-        height: "40px",
-        backgroundColor: border.default
-    }}>
-            <AccountIcon name="user" color={colors.primary[500]}/>
-          </div>
-
-          <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        gap: "0px",
-        flex: 1
-    }}>
-            <p style={{
+            <span style={{
         fontFamily: "Parkinsans",
-        fontWeight: "500",
-        color: text.primary
-    }}>
-              Personal information
-            </p>
+        color: MUTED
+    }}>Pharmacy Store</span>
 
             <span style={{
         fontFamily: "Parkinsans",
-        color: text.secondary
+        fontSize: "11px",
+        color: MUTED
     }}>
-              Update your profile details
+              Version 1.0.0
             </span>
-          </div>
-
-          <AccountIcon name="chevron" color={text.secondary}/>
-        </div>
-      </button>
-
-      <hr style={{
-        border: "none",
-        margin: "8px 0",
-        width: "100%",
-        borderTop: "1px solid #EAE5DF"
-    }}/>
-
-      <button onClick={onSettings} style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        padding: "0",
-        boxSizing: "border-box",
-        minWidth: "0px",
-        cursor: "pointer",
-        border: "none",
-        backgroundColor: "transparent",
-        textAlign: "left",
-        fontFamily: "inherit",
-        color: "inherit"
-    }}>
-        <div style={{
-        display: "flex",
-        flexDirection: "row",
-        gap: "8px",
-        alignItems: "center"
-    }}>
-          <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        borderRadius: "8px",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "40px",
-        height: "40px",
-        backgroundColor: border.default
-    }}>
-            <AccountIcon name="settings" color={colors.primary[500]}/>
-          </div>
-
-          <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        gap: "0px",
-        flex: 1
-    }}>
-            <p style={{
-        fontFamily: "Parkinsans",
-        fontWeight: "500",
-        color: text.primary
-    }}>
-              Account settings
-            </p>
 
             <span style={{
         fontFamily: "Parkinsans",
-        color: text.secondary
+        fontSize: "11px",
+        color: MUTED
     }}>
-              Manage your account preferences
+              Your health, our priority.
             </span>
-          </div>
-
-          <AccountIcon name="chevron" color={text.secondary}/>
-        </div>
-      </button>
-    </div>);
-}
-// --------------------------------------------------
-// Main Account Screen
-// --------------------------------------------------
-export default function AccountScreen(props: AccountScreenProps) {
-    const { width } = useWindowDimensions();
-    const { bg, text } = useTheme();
-    const isDesktop = Platform.OS === "web" && width >= 768;
-    const isWide = Platform.OS === "web" && width >= 1100;
-    // ------------------------------------------------
-    // Desktop / Tablet Dashboard
-    // ------------------------------------------------
-    if (isDesktop) {
-        return (<div style={{
-            display: "flex",
-            flexDirection: "column",
-            minWidth: 0,
-            flex: 1,
-            width: "100%",
-            backgroundColor: bg.canvas
-        }}>
-        <div style={{
-            display: "flex",
-            flexDirection: "column",
-            minWidth: "0px",
-            padding: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isWide ? "2xl" : "lg"),
-            gap: "24px"
-        }}>
-          {/* Page Heading */}
-          <div style={{
-            display: "flex",
-            flexDirection: "column",
-            minWidth: "0px",
-            gap: "0px"
-        }}>
-            <h2 style={{
-            fontFamily: "Parkinsans",
-            fontWeight: "700",
-            color: text.primary
-        }}>
-              My Account
-            </h2>
-
-            <p style={{
-            fontFamily: "Parkinsans",
-            color: text.secondary
-        }}>
-              Manage your profile, addresses and payment methods.
-            </p>
-          </div>
-
-          {/* Profile Banner */}
-          <DesktopProfileBanner {...props}/>
-
-          {/* Dashboard Heading */}
-          <div style={{
-            display: "flex",
-            flexDirection: "column",
-            minWidth: "0px",
-            gap: "0px"
-        }}>
-            <h4 style={{
-            fontFamily: "Parkinsans",
-            fontWeight: "700",
-            color: text.primary
-        }}>
-              Account Overview
-            </h4>
-
-            <span style={{
-            fontFamily: "Parkinsans",
-            color: text.secondary
-        }}>
-              Your personal account information in one place.
-            </span>
-          </div>
-
-          {/* Responsive Dashboard Grid */}
-          <__WebifyGrid columns={isWide ? 3 : 2} style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-            gap: "24px"
-        }}>
-            {/* Address */}
-            <AccountSectionCard>
-              <AddressSection {...props}/>
-            </AccountSectionCard>
-
-            {/* Payment Cards */}
-            <AccountSectionCard>
-              <PaymentCardsSection {...props}/>
-            </AccountSectionCard>
-
-            {/* Account Preferences */}
-            <AccountSectionCard>
-              <AccountActionsCard {...props}/>
-            </AccountSectionCard>
-          </__WebifyGrid>
-        </div>
-      </div>);
-    }
-    // ------------------------------------------------
-    // Mobile Layout
-    // ------------------------------------------------
-    return (<div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        flex: 1,
-        width: "100%",
-        backgroundColor: bg.surface
-    }}>
-      <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        gap: "0px"
-    }}>
-        <ProfileHeader {...props}/>
-
-        <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        paddingLeft: "16px",
-        paddingRight: "16px",
-        paddingTop: "24px",
-        paddingBottom: "48px",
-        marginTop: "-8px",
-        borderRadius: "16px",
-        backgroundColor: bg.surface
-    }}>
-          <AddressSection {...props}/>
-
-          <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        paddingTop: "48px"
-    }}>
-            <PaymentCardsSection {...props}/>
-          </div>
-
-          <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: "0px",
-        paddingTop: "48px"
-    }}>
-            <AccountActionsCard {...props}/>
           </div>
         </div>
       </div>

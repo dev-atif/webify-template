@@ -175,10 +175,10 @@ export default function ScheduleScreen({ nav }: {
             const h = String(bg || "").replace("#", "");
             if (/^[0-9a-fA-F]{6}$/.test(h)) {
                 const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
-                return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 0.5 ? "#ffffff" : "#07335d";
+                return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 0.5 ? "#ffffff" : "#103422";
             }
-            return "#07335d";
-        })(colors.primary[500])} borderColor={"#EAE5DF"} textColor={"#382B29"} mutedColor={"#988f8c"} defaultTodayBg={"#ebf1f6"} defaultTodayCol={"#07335d"} radius={"12px"} dayRadius={"9999px"} todayBorderColor={"#0b4b89"}/>
+            return "#103422";
+        })(colors.primary[500])} borderColor={"#EAE5DF"} textColor={"#382B29"} mutedColor={"#988f8c"} defaultTodayBg={"#ecf1ef"} defaultTodayCol={"#103422"} radius={"12px"} dayRadius={"9999px"} todayBorderColor={"#174d32"}/>
               </div>
 
               {/* Available time and options */}
@@ -303,7 +303,7 @@ export default function ScheduleScreen({ nav }: {
             width: "44px",
             height: "24px",
             borderRadius: "12px",
-            backgroundColor: pickupDelivery ? ("#0b4b89") : ("#cbd5e1"),
+            backgroundColor: pickupDelivery ? ("#174d32") : ("#cbd5e1"),
             transition: "background-color 0.2s ease",
             position: "relative",
             display: "inline-block",
@@ -355,7 +355,7 @@ export default function ScheduleScreen({ nav }: {
           <button onClick={() => {
             nav.push("ReviewBookingScreen");
         }} style={{
-            backgroundColor: "#0b4b89",
+            backgroundColor: "#174d32",
             color: "#ffffff",
             border: "none",
             padding: "12px 20px",

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 function __WebifyTabs(__props: any) {
-    const { tabs = [], activeTab, onChange, variant = "fixed", equalWidth = false, centered = false, activeBg = "#0b4b89", inactiveBg = "#f3f4f6", activeText = "#0b4b89", inactiveText = "#64748b", radius = "8px", fontFamily = "inherit" } = __props;
+    const { tabs = [], activeTab, onChange, variant = "fixed", equalWidth = false, centered = false, activeBg = "#174d32", inactiveBg = "#f3f4f6", activeText = "#174d32", inactiveText = "#64748b", radius = "8px", fontFamily = "inherit" } = __props;
     const [internalTab, setInternalTab] = React.useState(tabs[0]?.id ?? "");
     const current = activeTab !== undefined ? activeTab : internalTab;
     const isPills = variant === "pills";
@@ -20,7 +20,7 @@ function __WebifyTabs(__props: any) {
     </div>);
 }
 function __WebifyTabShell(__props: any) {
-    const { items = [], activeId, initialTab, onChange, variant = "default", elevation = 3, showLabels = "always", paddingY, fixed = false, bg = "#ffffff", activePill = "#ebf1f6", inactivePill = "transparent", activeText = "#0b4b89", inactiveText = "#817773", activeIcon, inactiveIcon, fontFamily = "inherit", borderColor = "#EAE5DF", hideOnNested = false, pillRadius = "9999px", renderChild } = __props;
+    const { items = [], activeId, initialTab, onChange, variant = "default", elevation = 3, showLabels = "always", paddingY, fixed = false, bg = "#ffffff", activePill = "#ecf1ef", inactivePill = "transparent", activeText = "#174d32", inactiveText = "#817773", activeIcon, inactiveIcon, fontFamily = "inherit", borderColor = "#EAE5DF", hideOnNested = false, pillRadius = "9999px", renderChild } = __props;
     const __activeIconCol = activeIcon ?? activeText;
     const __inactiveIconCol = inactiveIcon ?? inactiveText;
     const [__internalTab, __setInternalTab] = React.useState(initialTab);
@@ -272,7 +272,7 @@ export default function AdditionalComponentCatalog() {
           <__WebifyTabs tabs={[
             { id: "overview", label: "Overview" },
             { id: "details", label: "Details" },
-        ]} activeTab={activeTab} onChange={setActiveTab} variant={"fixed"} equalWidth={Boolean(false)} centered={Boolean(false)} activeBg={"#0b4b89"} inactiveBg={"#f3f4f6"} activeText={"#0b4b89"} inactiveText={"#817773"} radius={"8px"} fontFamily={"Parkinsans"}></__WebifyTabs>
+        ]} activeTab={activeTab} onChange={setActiveTab} variant={"fixed"} equalWidth={Boolean(false)} centered={Boolean(false)} activeBg={"#174d32"} inactiveBg={"#f3f4f6"} activeText={"#174d32"} inactiveText={"#817773"} radius={"8px"} fontFamily={"Parkinsans"}></__WebifyTabs>
           <p style={{
             fontFamily: "Parkinsans"
         }}>Selected tab: {activeTab}</p>
@@ -445,7 +445,7 @@ export default function AdditionalComponentCatalog() {
         ].map((item: any, idx: number, arr: any[]) => {
             const isLast = idx === arr.length - 1;
             const st = item.status || "pending";
-            const dotColor = st === "completed" ? ("#10b981") : st === "current" ? ("#0b4b89") : ("#D8CEC5");
+            const dotColor = st === "completed" ? ("#10b981") : st === "current" ? ("#174d32") : ("#D8CEC5");
             return (<li key={item.id || idx} style={{ display: "flex", gap: "12px", position: "relative", paddingBottom: isLast ? "0" : "20px", listStyle: "none" }}>
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
               <div style={{
@@ -453,7 +453,7 @@ export default function AdditionalComponentCatalog() {
                     height: "12px",
                     borderRadius: "9999px",
                     backgroundColor: dotColor,
-                    border: st === "current" ? "3px solid #d3dfea" : "none",
+                    border: st === "current" ? "3px solid #d5dfda" : "none",
                     zIndex: 1,
                     marginTop: "4px"
                 }}/>
@@ -572,15 +572,15 @@ export default function AdditionalComponentCatalog() {
                     gap: "6px",
                     padding: "4px 8px",
                     borderRadius: "6px",
-                    backgroundColor: isSel ? "#ebf1f6" : "transparent",
-                    color: isSel ? "#0b4b89" : "#382B29",
+                    backgroundColor: isSel ? "#ecf1ef" : "transparent",
+                    color: isSel ? "#174d32" : "#382B29",
                     fontWeight: isSel ? "600" : "400",
                     cursor: "pointer"
                 }}>
               <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "16px" }}>
                 {hasChildren ? (<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="6 9 12 15 18 9"/>
-                  </svg>) : (<span style={{ width: "6px", height: "6px", borderRadius: "9999px", backgroundColor: isSel ? "#0b4b89" : "#988f8c", display: "inline-block" }}/>)}
+                  </svg>) : (<span style={{ width: "6px", height: "6px", borderRadius: "9999px", backgroundColor: isSel ? "#174d32" : "#988f8c", display: "inline-block" }}/>)}
               </span>
               <span>{item.label}</span>
             </div>
@@ -593,13 +593,13 @@ export default function AdditionalComponentCatalog() {
                                 gap: "6px",
                                 padding: "3px 8px",
                                 borderRadius: "6px",
-                                backgroundColor: isChildSel ? "#ebf1f6" : "transparent",
-                                color: isChildSel ? "#0b4b89" : "#817773",
+                                backgroundColor: isChildSel ? "#ecf1ef" : "transparent",
+                                color: isChildSel ? "#174d32" : "#817773",
                                 fontWeight: isChildSel ? "600" : "400",
                                 cursor: "pointer"
                             }}>
                       <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "16px" }}>
-                        <span style={{ width: "6px", height: "6px", borderRadius: "9999px", backgroundColor: isChildSel ? "#0b4b89" : "#988f8c", display: "inline-block" }}/>
+                        <span style={{ width: "6px", height: "6px", borderRadius: "9999px", backgroundColor: isChildSel ? "#174d32" : "#988f8c", display: "inline-block" }}/>
                       </span>
                       <span>{child.label}</span>
                     </div>);
@@ -718,7 +718,7 @@ export default function AdditionalComponentCatalog() {
             justifyContent: "center",
             gap: "8px"
         }}>
-      <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "56px", height: "56px", borderRadius: "28px", backgroundColor: "#ebf1f6", color: "#0b4b89", marginBottom: "4px" }}>
+      <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "56px", height: "56px", borderRadius: "28px", backgroundColor: "#ecf1ef", color: "#174d32", marginBottom: "4px" }}>
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>
           <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
@@ -798,13 +798,13 @@ export default function AdditionalComponentCatalog() {
                 dots.forEach((dot: any, i: number) => {
                     const isActive = i === idx;
                     dot.style.width = isActive ? "18px" : "6px";
-                    dot.style.backgroundColor = isActive ? "#0b4b89" : "rgba(255, 255, 255, 0.7)";
+                    dot.style.backgroundColor = isActive ? "#174d32" : "rgba(255, 255, 255, 0.7)";
                 });
                 const scope = root.parentElement?.querySelector(".slider-thumbs") ? root.parentElement : root;
                 const thumbs = scope?.querySelectorAll(".slider-thumb");
                 thumbs?.forEach((th: any, i: number) => {
                     const isActive = i === idx;
-                    th.style.borderColor = isActive ? ("#0b4b89") : "transparent";
+                    th.style.borderColor = isActive ? ("#174d32") : "transparent";
                     th.style.opacity = isActive ? "1" : "0.75";
                 });
                 const counter = root.querySelector(".slider-counter");
@@ -848,13 +848,13 @@ export default function AdditionalComponentCatalog() {
                 dots?.forEach((dot: any, i: number) => {
                     const isActive = i === prevIdx;
                     dot.style.width = isActive ? "18px" : "6px";
-                    dot.style.backgroundColor = isActive ? "#0b4b89" : "rgba(255, 255, 255, 0.7)";
+                    dot.style.backgroundColor = isActive ? "#174d32" : "rgba(255, 255, 255, 0.7)";
                 });
                 const scope = root?.parentElement?.querySelector(".slider-thumbs") ? root.parentElement : root;
                 const thumbs = scope?.querySelectorAll(".slider-thumb");
                 thumbs?.forEach((th: any, i: number) => {
                     const isActive = i === prevIdx;
-                    th.style.borderColor = isActive ? ("#0b4b89") : "transparent";
+                    th.style.borderColor = isActive ? ("#174d32") : "transparent";
                     th.style.opacity = isActive ? "1" : "0.75";
                 });
                 const counter = root?.querySelector(".slider-counter");
@@ -897,13 +897,13 @@ export default function AdditionalComponentCatalog() {
                 dots?.forEach((dot: any, i: number) => {
                     const isActive = i === nextIdx;
                     dot.style.width = isActive ? "18px" : "6px";
-                    dot.style.backgroundColor = isActive ? "#0b4b89" : "rgba(255, 255, 255, 0.7)";
+                    dot.style.backgroundColor = isActive ? "#174d32" : "rgba(255, 255, 255, 0.7)";
                 });
                 const scope = root?.parentElement?.querySelector(".slider-thumbs") ? root.parentElement : root;
                 const thumbs = scope?.querySelectorAll(".slider-thumb");
                 thumbs?.forEach((th: any, i: number) => {
                     const isActive = i === nextIdx;
-                    th.style.borderColor = isActive ? ("#0b4b89") : "transparent";
+                    th.style.borderColor = isActive ? ("#174d32") : "transparent";
                     th.style.opacity = isActive ? "1" : "0.75";
                 });
                 const counter = root?.querySelector(".slider-counter");
@@ -959,13 +959,13 @@ export default function AdditionalComponentCatalog() {
                     dots?.forEach((dot: any, i: number) => {
                         const isActive = i === idx;
                         dot.style.width = isActive ? "18px" : "6px";
-                        dot.style.backgroundColor = isActive ? "#0b4b89" : "rgba(255, 255, 255, 0.7)";
+                        dot.style.backgroundColor = isActive ? "#174d32" : "rgba(255, 255, 255, 0.7)";
                     });
                     const scope = root?.parentElement?.querySelector(".slider-thumbs") ? root.parentElement : root;
                     const thumbs = scope?.querySelectorAll(".slider-thumb");
                     thumbs?.forEach((th: any, i: number) => {
                         const isActive = i === idx;
-                        th.style.borderColor = isActive ? ("#0b4b89") : "transparent";
+                        th.style.borderColor = isActive ? ("#174d32") : "transparent";
                         th.style.opacity = isActive ? "1" : "0.75";
                     });
                     const counter = root?.querySelector(".slider-counter");
@@ -976,7 +976,7 @@ export default function AdditionalComponentCatalog() {
                 width: idx === 0 ? "18px" : "6px",
                 height: "6px",
                 borderRadius: "3px",
-                backgroundColor: idx === 0 ? "#0b4b89" : "rgba(255,255,255,0.7)",
+                backgroundColor: idx === 0 ? "#174d32" : "rgba(255,255,255,0.7)",
                 border: "none",
                 cursor: "pointer",
                 padding: "0px",
@@ -1461,7 +1461,7 @@ export default function AdditionalComponentCatalog() {
           <h3 style={{
             fontFamily: "Parkinsans"
         }}>BottomTabLayout</h3>
-          <__WebifyTabShell items={navigationItems || []} activeId={undefined} initialTab={((navigationItems || [])[0]?.id ?? "")} onChange={undefined} variant={"default"} elevation={3} showLabels={"always"} bg={"#ffffff"} activePill={"#ebf1f6"} inactivePill={"transparent"} activeText={"#0b4b89"} inactiveText={"#817773"} fontFamily={"inherit"} borderColor={"#EAE5DF"} fixed={Boolean(false)} hideOnNested={Boolean(false)} pillRadius={"9999px"} renderChild={undefined}></__WebifyTabShell>
+          <__WebifyTabShell items={navigationItems || []} activeId={undefined} initialTab={((navigationItems || [])[0]?.id ?? "")} onChange={undefined} variant={"default"} elevation={3} showLabels={"always"} bg={"#ffffff"} activePill={"#ecf1ef"} inactivePill={"transparent"} activeText={"#174d32"} inactiveText={"#817773"} fontFamily={"inherit"} borderColor={"#EAE5DF"} fixed={Boolean(false)} hideOnNested={Boolean(false)} pillRadius={"9999px"} renderChild={undefined}></__WebifyTabShell>
         </div>
       </article>
 
@@ -1514,7 +1514,7 @@ export default function AdditionalComponentCatalog() {
                     justifyContent: "center",
                     gap: "4px",
                     cursor: item.disabled ? "not-allowed" : "pointer",
-                    color: isActive ? ("#0b4b89") : ("#817773"),
+                    color: isActive ? ("#174d32") : ("#817773"),
                     fontFamily: "inherit",
                     fontWeight: isActive ? "600" : "500",
                     fontSize: "12px",
@@ -1527,8 +1527,8 @@ export default function AdditionalComponentCatalog() {
                         justifyContent: "center",
                         padding: "4px 16px",
                         borderRadius: "9999px",
-                        backgroundColor: isActive ? ("#ebf1f6") : ("transparent"),
-                        color: isActive ? ("#0b4b89") : ("#817773"),
+                        backgroundColor: isActive ? ("#ecf1ef") : ("transparent"),
+                        color: isActive ? ("#174d32") : ("#817773"),
                         transition: "background-color 0.15s ease"
                     }}>
                 {isActive && item.activeIcon ? item.activeIcon : item.icon}
@@ -1634,7 +1634,7 @@ export default function AdditionalComponentCatalog() {
         ].map((step: any, idx: number, arr: any[]) => {
             const isDone = idx < (1);
             const isCurrent = idx === (1);
-            const bg = isCurrent ? ("#0b4b89") : isDone ? ("#10b981") : ("#e5e7eb");
+            const bg = isCurrent ? ("#174d32") : isDone ? ("#10b981") : ("#e5e7eb");
             const fg = isCurrent ? ("#ffffff") : isDone ? "#ffffff" : "#6b7280";
             const lineBg = isDone ? ("#10b981") : ("#e5e7eb");
             return (<li key={step.id || idx} style={{
@@ -1791,8 +1791,8 @@ export default function AdditionalComponentCatalog() {
                         height: "32px",
                         borderRadius: "9999px",
                         backgroundColor: swatch,
-                        border: isSelected ? ("2px solid " + ("#0b4b89")) : ("1px solid " + ("#EAE5DF")),
-                        outline: isSelected ? "2px solid #6d93b8" : "none",
+                        border: isSelected ? ("2px solid " + ("#174d32")) : ("1px solid " + ("#EAE5DF")),
+                        outline: isSelected ? "2px solid #749484" : "none",
                         outlineOffset: "1px",
                         display: "inline-flex",
                         alignItems: "center",
@@ -1808,9 +1808,9 @@ export default function AdditionalComponentCatalog() {
                     minWidth: "44px",
                     padding: "8px 14px",
                     borderRadius: "8px",
-                    border: isSelected ? ("2px solid " + ("#0b4b89")) : ("1px solid " + ("#EAE5DF")),
-                    backgroundColor: isSelected ? ("#ebf1f6") : opt.disabled ? "#f3f4f6" : "#ffffff",
-                    color: isSelected ? ("#07335d") : opt.disabled ? "#9ca3af" : ("#382B29"),
+                    border: isSelected ? ("2px solid " + ("#174d32")) : ("1px solid " + ("#EAE5DF")),
+                    backgroundColor: isSelected ? ("#ecf1ef") : opt.disabled ? "#f3f4f6" : "#ffffff",
+                    color: isSelected ? ("#103422") : opt.disabled ? "#9ca3af" : ("#382B29"),
                     fontWeight: isSelected ? "700" : "500",
                     fontSize: "13px",
                     textDecoration: opt.disabled ? "line-through" : "none",
@@ -1937,7 +1937,7 @@ export default function AdditionalComponentCatalog() {
           ${Math.max(0, Number(99.98) + Number(8) - Number(10)).toFixed(2)}
         </span>
       </div>
-      <button type="button" onClick={() => console.log("Proceeding to checkout")} style={{ width: "100%", padding: "12px", backgroundColor: "#0b4b89", color: "#ffffff", border: "none", borderRadius: "8px", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}>
+      <button type="button" onClick={() => console.log("Proceeding to checkout")} style={{ width: "100%", padding: "12px", backgroundColor: "#174d32", color: "#ffffff", border: "none", borderRadius: "8px", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}>
         Proceed to Checkout
       </button>
     </aside>

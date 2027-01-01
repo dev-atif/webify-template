@@ -10,7 +10,7 @@ const sharedTheme = {
         mono: "JetBrains Mono",
     },
     colors: {
-        primary: "#0B4B89",
+        primary: "#174D32",
         secondary: "#F6CB58",
         success: "#65A875",
         warning: "#F4B942",
@@ -37,15 +37,15 @@ export const appTheme = createTheme({
             surfaceElevated: "#FFFFFF",
         },
         text: {
-            brand: "#0B4B89",
+            brand: "#174D32",
             primary: "#382B29",
             secondary: "#817773",
-            link: "#0B4B89",
+            link: "#174D32",
         },
         border: {
             default: "#EAE5DF",
             strong: "#D8CEC5",
-            focus: "#0B4B89",
+            focus: "#174D32",
         },
     },
 });

@@ -250,7 +250,7 @@ function ProductCard({ product, isDesktop, onAddToCart, nav }: {
             whiteSpace: "nowrap",
             flexShrink: "0",
             backgroundColor: LIGHT_GREEN,
-            color: "#062747",
+            color: "#0c281a",
             fontFamily: "Parkinsans",
             fontSize: "13px",
             padding: "4px 10px"

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 function __WebifyTabs(__props: any) {
-    const { tabs = [], activeTab, onChange, variant = "fixed", equalWidth = false, centered = false, activeBg = "#0b4b89", inactiveBg = "#f3f4f6", activeText = "#0b4b89", inactiveText = "#64748b", radius = "8px", fontFamily = "inherit" } = __props;
+    const { tabs = [], activeTab, onChange, variant = "fixed", equalWidth = false, centered = false, activeBg = "#174d32", inactiveBg = "#f3f4f6", activeText = "#174d32", inactiveText = "#64748b", radius = "8px", fontFamily = "inherit" } = __props;
     const [internalTab, setInternalTab] = React.useState(tabs[0]?.id ?? "");
     const current = activeTab !== undefined ? activeTab : internalTab;
     const isPills = variant === "pills";
@@ -238,7 +238,7 @@ export default function ChoosePackageScreen({ nav, }: {
             <__WebifyTabs tabs={[
             { id: "Packages", label: "Packages" },
             { id: "Services", label: "Services" },
-        ]} activeTab={activeTab} onChange={setActiveTab} variant={"fixed"} equalWidth={Boolean(false)} centered={Boolean(false)} activeBg={"#0b4b89"} inactiveBg={"#f3f4f6"} activeText={"#0b4b89"} inactiveText={"#817773"} radius={"8px"} fontFamily={"Parkinsans"}></__WebifyTabs>
+        ]} activeTab={activeTab} onChange={setActiveTab} variant={"fixed"} equalWidth={Boolean(false)} centered={Boolean(false)} activeBg={"#174d32"} inactiveBg={"#f3f4f6"} activeText={"#174d32"} inactiveText={"#817773"} radius={"8px"} fontFamily={"Parkinsans"}></__WebifyTabs>
 
             {/* Package cards */}
             {activeTab === "Packages" && (<__WebifyGrid columns={{ base: 1, sm: 1, md: 2, lg: 3 }} style={{
@@ -502,7 +502,7 @@ export default function ChoosePackageScreen({ nav, }: {
         <button onClick={() => {
             nav.push("ScheduleScreen");
         }} style={{
-            backgroundColor: "#0b4b89",
+            backgroundColor: "#174d32",
             color: "#ffffff",
             border: "none",
             padding: "12px 20px",

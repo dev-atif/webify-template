@@ -467,7 +467,7 @@ export default function FavoritesScreen({ nav, onBack, }: {
                 outline: "none",
                 fontFamily: "Parkinsans"
             }} onFocus={e => {
-                e.currentTarget.style.borderColor = "#0b4b89";
+                e.currentTarget.style.borderColor = "#174d32";
             }} onBlur={e => {
                 e.currentTarget.style.borderColor = "#EAE5DF";
             }}/>
@@ -925,7 +925,7 @@ export default function FavoritesScreen({ nav, onBack, }: {
                     flex: 1
                 }}>
               <button onClick={applyFilters} style={{
-                    backgroundColor: "#0b4b89",
+                    backgroundColor: "#174d32",
                     color: "#ffffff",
                     border: "none",
                     padding: "10px 16px",

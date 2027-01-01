@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { ScrollView } from "react-native";
 import Svg, { Path, Circle } from "react-native-svg";
 
 import {
-  Screen,
+  View,
   Stack,
   Row,
   Box,
@@ -10,298 +11,684 @@ import {
   Body,
   Caption,
   Pressable,
-  Menu,
-  MenuItem,
-  MenuDivider,
-  useTheme,
-  View,
+  Divider,
+  SearchInput,
+  Tabs,
+  Badge,
+  Button,
 } from "@groooh/react-native-webify";
 
-type NotificationItem = {
+const GREEN = "#174D32";
+const DARK = "#173A2B";
+const LIGHT_GREEN = "#EAF5E9";
+const MUTED = "#78877D";
+const BORDER = "#E8EDE9";
+const WHITE = "#FFFFFF";
+const BG = "#F8FAF8";
+const ORANGE = "#F39C36";
+const RED = "#DC4545";
+const BLUE = "#3478C8";
+
+type NotificationCategory = "Orders" | "Offers" | "Payments" | "Updates";
+
+type NotificationType = {
   id: string;
-  type: "booking" | "offer";
   title: string;
   message: string;
+  category: NotificationCategory;
   time: string;
+  date: string;
+  read: boolean;
 };
 
-type NotificationFilter = "all" | "booking" | "offer";
-
-const notifications: NotificationItem[] = [
+const initialNotifications: NotificationType[] = [
   {
     id: "1",
-    type: "booking",
-    title: "Newburgh Auto Spa",
-    message: "Your booking has been approved by ....",
-    time: "34 minutes ago",
+    title: "Order confirmed!",
+    message:
+      "Your order #PH-2027-001248 has been successfully confirmed. We are preparing your items.",
+    category: "Orders",
+    time: "10:45 AM",
+    date: "Today",
+    read: false,
   },
   {
     id: "2",
-    type: "booking",
-    title: "Blauvelt Auto Spa",
-    message: "Your order is still in Process",
-    time: "2 hours ago",
+    title: "Special offer just for you!",
+    message:
+      "Get 20% off on selected vitamins and supplements. Shop now and save more.",
+    category: "Offers",
+    time: "09:30 AM",
+    date: "Today",
+    read: false,
   },
   {
     id: "3",
-    type: "booking",
-    title: "LMC Car Wash & Lube",
-    message: "Your order is not approved by LMC C....",
-    time: "4 hours ago",
+    title: "Payment pending",
+    message:
+      "Your order payment is currently pending. You can complete your payment when your order arrives.",
+    category: "Payments",
+    time: "Yesterday",
+    date: "Yesterday",
+    read: false,
   },
   {
     id: "4",
-    type: "offer",
-    title: "Offers",
-    message: "Get additional Discounts when you b....",
-    time: "A day ago",
+    title: "Your order is on the way!",
+    message:
+      "Good news! Your order #PH-2027-001247 has been shipped and is on its way.",
+    category: "Orders",
+    time: "02:15 PM",
+    date: "Yesterday",
+    read: true,
   },
   {
     id: "5",
-    type: "booking",
-    title: "Xclusive Car Spa",
-    message: "Your order has been Canceled",
-    time: "2 days ago",
+    title: "New products available",
+    message:
+      "Explore our latest healthcare products and discover new additions to our store.",
+    category: "Updates",
+    time: "11:20 AM",
+    date: "Dec 30, 2026",
+    read: true,
   },
   {
     id: "6",
-    type: "booking",
-    title: "Hand Car Wash",
-    message: "Your order is still in Process",
-    time: "4 days ago",
+    title: "Payment successful",
+    message:
+      "Your payment for order #PH-2027-001246 has been successfully received.",
+    category: "Payments",
+    time: "04:10 PM",
+    date: "Dec 29, 2026",
+    read: true,
   },
   {
     id: "7",
-    type: "offer",
-    title: "Offers",
-    message: "30% discount for 10th customer in ....",
-    time: "34 minutes ago",
+    title: "Weekend health deals",
+    message: "Enjoy exclusive discounts on healthcare essentials this weekend.",
+    category: "Offers",
+    time: "09:00 AM",
+    date: "Dec 28, 2026",
+    read: true,
   },
 ];
 
-function FilterIcon({ color }: { color: string }) {
+const notificationTabs = [
+  { id: "All", label: "All" },
+  { id: "Unread", label: "Unread" },
+  { id: "Read", label: "Read" },
+];
+
+const categories = ["All", "Orders", "Offers", "Payments", "Updates"];
+
+type CategoryFilter = "All" | NotificationCategory;
+type TabFilter = "All" | "Unread" | "Read";
+
+function BellIcon({
+  size = 22,
+  color = GREEN,
+}: {
+  size?: number;
+  color?: string;
+}) {
   return (
-    <Svg width={22} height={22} viewBox="0 0 24 24">
-      <Path d="M3 5h18l-7 8v6l-4-2v-4L3 5Z" fill={color} />
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M10 21h4"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+      />
     </Svg>
   );
 }
 
-function MoreIcon({ color }: { color: string }) {
+function PackageIcon({
+  size = 22,
+  color = GREEN,
+}: {
+  size?: number;
+  color?: string;
+}) {
   return (
-    <Svg width={24} height={24} viewBox="0 0 24 24">
-      <Circle cx={5} cy={12} r={2} fill={color} />
-      <Circle cx={12} cy={12} r={2} fill={color} />
-      <Circle cx={19} cy={12} r={2} fill={color} />
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="m12 3 9 5v8l-9 5-9-5V8l9-5Z"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="m3.5 8 8.5 5 8.5-5M12 13v8M7.5 5.5l9 5"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinejoin="round"
+      />
     </Svg>
   );
 }
 
-function NotificationIcon({
-  type,
-  backgroundColor,
+function GiftIcon({
+  size = 22,
+  color = ORANGE,
 }: {
-  type: "booking" | "offer";
-  backgroundColor: string;
+  size?: number;
+  color?: string;
 }) {
   return (
-    <Box
-      width={40}
-      height={40}
-      radius="md"
-      backgroundColor={backgroundColor}
-      align="center"
-      justify="center"
-    >
-      {type === "offer" ? (
-        <Svg width={25} height={25} viewBox="0 0 24 24">
-          <Path
-            d="M12 2.8 14.2 4l2.5-.1 1.1 2.2 2.2 1.1-.1 2.5 1.2 2.3-1.2 2.2.1 2.5-2.2 1.1-1.1 2.2-2.5-.1-2.2 1.2-2.3-1.2-2.5.1-1.1-2.2-2.2-1.1.1-2.5L2.8 12l1.2-2.3-.1-2.5 2.2-1.1 1.1-2.2 2.5.1L12 2.8Z"
-            fill="white"
-          />
-          <Path
-            d="M9 9h.01M15 15h.01M15 9l-6 6"
-            stroke={backgroundColor}
-            strokeWidth={1.7}
-            strokeLinecap="round"
-          />
-        </Svg>
-      ) : (
-        <Svg width={25} height={25} viewBox="0 0 24 24">
-          <Path
-            d="M5 14.5 6.6 8h10.8l1.6 6.5V19h-2v-2H7v2H5v-4.5Z"
-            stroke="white"
-            strokeWidth={1.6}
-            strokeLinejoin="round"
-            fill="none"
-          />
-          <Path
-            d="M7 8 8.5 5h7L17 8M7 12h.01M17 12h.01M9 14h6"
-            stroke="white"
-            strokeWidth={1.6}
-            strokeLinecap="round"
-          />
-          <Path
-            d="M9 3v1M15 3v1"
-            stroke="white"
-            strokeWidth={1.6}
-            strokeLinecap="round"
-          />
-        </Svg>
-      )}
-    </Box>
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M12 7H7.5a2.5 2.5 0 1 1 2.5-2.5V7ZM12 7h4.5A2.5 2.5 0 1 0 14 4.5V7Z"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
   );
 }
 
-function NotificationRow({
-  item,
-  primaryColor,
-  secondaryColor,
-  text,
+function PaymentIcon({
+  size = 22,
+  color = BLUE,
 }: {
-  item: NotificationItem;
-  primaryColor: string;
-  secondaryColor: string;
-  text: any;
+  size?: number;
+  color?: string;
 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <RectPlaceholder />
+      <Path
+        d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Z"
+        stroke={color}
+        strokeWidth={1.7}
+      />
+      <Path
+        d="M3 9h18M7 15h4"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+function RectPlaceholder() {
+  return null;
+}
+
+function UpdateIcon({
+  size = 22,
+  color = GREEN,
+}: {
+  size?: number;
+  color?: string;
+}) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth={1.7} />
+      <Path
+        d="M12 8v5l3 2"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function CheckIcon({
+  size = 16,
+  color = GREEN,
+}: {
+  size?: number;
+  color?: string;
+}) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="m5 12 4 4L19 6"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function TrashIcon({
+  size = 17,
+  color = RED,
+}: {
+  size?: number;
+  color?: string;
+}) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M10 11v5m4-5v5"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+function getCategoryStyle(category: NotificationCategory) {
+  switch (category) {
+    case "Orders":
+      return {
+        background: LIGHT_GREEN,
+        color: GREEN,
+        icon: <PackageIcon color={GREEN} />,
+      };
+
+    case "Offers":
+      return {
+        background: "#FFF3E4",
+        color: "#B96A12",
+        icon: <GiftIcon color={ORANGE} />,
+      };
+
+    case "Payments":
+      return {
+        background: "#EAF2FC",
+        color: BLUE,
+        icon: <PaymentIcon color={BLUE} />,
+      };
+
+    case "Updates":
+      return {
+        background: "#F0F1F5",
+        color: "#626A7A",
+        icon: <UpdateIcon color="#626A7A" />,
+      };
+  }
+}
+
+function NotificationCard({
+  notification,
+  onPress,
+  onToggleRead,
+}: {
+  notification: NotificationType;
+  onPress: () => void;
+  onToggleRead: () => void;
+}) {
+  const style = getCategoryStyle(notification.category);
+
   return (
     <Pressable
+      onPress={onPress}
       width="100%"
-      onPress={() => console.log("Selected notification:", item.id)}
+      backgroundColor={notification.read ? WHITE : "#F5FAF5"}
+      borderColor={BORDER}
+      borderWidth={1}
+      radius="lg"
+      padding="md"
     >
-      <Row width="100%" align="center" gap="md" paddingY="sm">
-        <NotificationIcon
-          type={item.type}
-          backgroundColor={
-            item.type === "offer" ? secondaryColor : primaryColor
-          }
-        />
+      <Row align="start" gap="sm">
+        <Box
+          width={46}
+          height={46}
+          radius="lg"
+          backgroundColor={style.background}
+          align="center"
+          justify="center"
+        >
+          {style.icon}
+        </Box>
 
-        <Stack flex={1} gap={0}>
-          <Caption color={text.secondary}>{item.title}</Caption>
+        <Stack flex={1} gap="xs">
+          <Row align="center" justify="between" gap="xs">
+            <Body color={DARK} weight="semibold" size="md">
+              {notification.title}
+            </Body>
 
-          <Body color={text.primary} weight="semibold" numberOfLines={1}>
-            {item.message}
+            {!notification.read && (
+              <Box width={9} height={9} radius="full" backgroundColor={GREEN} />
+            )}
+          </Row>
+
+          <Body color={MUTED} size="sm">
+            {notification.message}
           </Body>
 
-          <Caption color={text.secondary}>{item.time}</Caption>
+          <Row align="center" justify="between" gap="xs">
+            <Row align="center" gap="xs">
+              <Badge
+                label={notification.category}
+                backgroundColor={style.background}
+                textColor={style.color}
+                textSize={11}
+              />
+              <Caption color={MUTED}>{notification.time}</Caption>
+            </Row>
+
+            <Pressable padding="xs" onPress={onToggleRead}>
+              <Caption color={GREEN} weight="semibold">
+                {notification.read ? "Mark unread" : "Mark read"}
+              </Caption>
+            </Pressable>
+          </Row>
         </Stack>
       </Row>
     </Pressable>
   );
 }
 
-export default function NotificationsScreen() {
-  const { bg, text, border, colors } = useTheme();
+function EmptyNotifications() {
+  return (
+    <Stack width="100%" align="center" justify="center" padding="2xl" gap="sm">
+      <Box
+        width={76}
+        height={76}
+        radius="full"
+        backgroundColor={LIGHT_GREEN}
+        align="center"
+        justify="center"
+      >
+        <BellIcon size={34} color={GREEN} />
+      </Box>
 
-  const [selectedFilter, setSelectedFilter] =
-    useState<NotificationFilter>("all");
+      <Heading variant="h3" color={DARK}>
+        No notifications found
+      </Heading>
 
-  const filteredNotifications = notifications.filter((item) => {
-    if (selectedFilter === "all") return true;
-    return item.type === selectedFilter;
-  });
+      <Body color={MUTED} size="sm" textAlign="center">
+        You're all caught up. New notifications will appear here.
+      </Body>
+    </Stack>
+  );
+}
 
-  const primaryColor = colors.primary[500];
-  const secondaryColor = colors.secondary[500];
+export default function NotificationPage() {
+  const [notifications, setNotifications] = useState(initialNotifications);
 
-  const selectedFilterLabel =
-    selectedFilter === "all"
-      ? "All Notifications"
-      : selectedFilter === "booking"
-        ? "Bookings"
-        : "Offers";
+  const [activeTab, setActiveTab] = useState<TabFilter>("All");
+
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>("All");
+
+  const [search, setSearch] = useState("");
+
+  const unreadCount = notifications.filter((item) => !item.read).length;
+
+  const filteredNotifications = useMemo(() => {
+    return notifications.filter((item) => {
+      const matchesTab =
+        activeTab === "All" ||
+        (activeTab === "Unread" && !item.read) ||
+        (activeTab === "Read" && item.read);
+
+      const matchesCategory =
+        activeCategory === "All" || item.category === activeCategory;
+
+      const query = search.trim().toLowerCase();
+
+      const matchesSearch =
+        !query ||
+        item.title.toLowerCase().includes(query) ||
+        item.message.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query);
+
+      return matchesTab && matchesCategory && matchesSearch;
+    });
+  }, [notifications, activeTab, activeCategory, search]);
+
+  const toggleRead = (id: string) => {
+    setNotifications((previous) =>
+      previous.map((item) =>
+        item.id === id ? { ...item, read: !item.read } : item,
+      ),
+    );
+  };
+
+  const markAllAsRead = () => {
+    setNotifications((previous) =>
+      previous.map((item) => ({ ...item, read: true })),
+    );
+  };
+
+  const clearAllNotifications = () => {
+    setNotifications([]);
+  };
+
+  const handleNotificationPress = (id: string) => {
+    setNotifications((previous) =>
+      previous.map((item) => (item.id === id ? { ...item, read: true } : item)),
+    );
+  };
 
   return (
-    <View backgroundColor={bg.surface}>
-      <Stack flex={1} backgroundColor={bg.surface}>
-        <Row
-          width="100%"
-          align="center"
-          justify="between"
-          paddingX="md"
-          paddingTop="sm"
-          paddingBottom="md"
-        >
-          <Box  paddingBottom="sm">
-            <Heading variant="h1" size="2xl" color={text.primary}>
-              Notifications
-            </Heading>
-          </Box>
-          {/* Filter menu */}
-          <Menu
-            width={200}
-            trigger={
-              <Pressable padding="xs">
-                <FilterIcon color={text.primary} />
-              </Pressable>
-            }
-          >
-            <MenuItem
-              label="All Notifications"
-              trailing={selectedFilter === "all" ? "✓" : undefined}
-              onSelect={() => setSelectedFilter("all")}
-            />
-
-            <MenuDivider />
-
-            <MenuItem
-              label="Bookings"
-              trailing={selectedFilter === "booking" ? "✓" : undefined}
-              onSelect={() => setSelectedFilter("booking")}
-            />
-
-            <MenuItem
-              label="Offers"
-              trailing={selectedFilter === "offer" ? "✓" : undefined}
-              onSelect={() => setSelectedFilter("offer")}
-            />
-          </Menu>
-        </Row>
-
-        {/* Heading */}
-
-        {/* Current filter */}
-        <Box paddingX="md" paddingBottom="xs">
-          <Caption color={text.secondary}>{selectedFilterLabel}</Caption>
-        </Box>
-
-        {/* Notification list */}
-        <Stack flex={1} gap={0} marginTop={20}>
-          {filteredNotifications.length > 0 ? (
-            filteredNotifications.map((item, index) => (
-              <Box key={item.id} width="100%" gap={"lg"}>
-                <Box paddingX="md">
-                  <NotificationRow
-                    item={item}
-                    primaryColor={primaryColor}
-                    secondaryColor={secondaryColor}
-                    text={text}
-                  />
-                </Box>
-
-                
-              </Box>
-            ))
-          ) : (
-            <Stack flex={1} align="center" justify="center" gap="sm">
-              <Heading variant="h1" size="lg" color={text.primary}>
-                No notifications found
+    <View flex={1} backgroundColor={BG} padding={"lg"} radius="lg">
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <Stack gap="lg">
+          {/* Header */}
+          <Row align="center" justify="between">
+            <Stack gap="2xs">
+              <Heading variant="h2" color={DARK}>
+                Notifications
               </Heading>
 
-              <Body color={text.secondary}>
-                There are no notifications in this category.
-              </Body>
-
-              <Pressable padding="md" onPress={() => setSelectedFilter("all")}>
-                <Body color={colors.primary[500]} weight="semibold">
-                  Show all notifications
-                </Body>
-              </Pressable>
+              <Caption color={MUTED}>Stay updated with your activity</Caption>
             </Stack>
+
+            <Box
+              width={48}
+              height={48}
+              radius="lg"
+              backgroundColor={LIGHT_GREEN}
+              align="center"
+              justify="center"
+            >
+              <BellIcon size={24} color={GREEN} />
+            </Box>
+          </Row>
+
+          {/* Notification summary */}
+          <Row gap="sm">
+            <Box
+              flex={1}
+              backgroundColor={WHITE}
+              radius="lg"
+              borderColor={BORDER}
+              borderWidth={1}
+              padding="md"
+            >
+              <Caption color={MUTED}>Total notifications</Caption>
+              <Heading variant="h2" color={DARK}>
+                {notifications.length}
+              </Heading>
+            </Box>
+
+            <Box
+              flex={1}
+              backgroundColor={WHITE}
+              radius="lg"
+              borderColor={BORDER}
+              borderWidth={1}
+              padding="md"
+            >
+              <Caption color={MUTED}>Unread notifications</Caption>
+              <Heading variant="h2" color={GREEN}>
+                {unreadCount}
+              </Heading>
+            </Box>
+          </Row>
+
+          {/* Search */}
+          <SearchInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search notifications..."
+            backgroundColor={WHITE}
+            height={48}
+          />
+
+          {/* Tabs and actions */}
+          <Stack gap="sm">
+            <Row align="center" justify="between">
+              <Heading variant="h3" color={DARK}>
+                Your activity
+              </Heading>
+
+              <Pressable onPress={markAllAsRead} disabled={unreadCount === 0}>
+                <Row align="center" gap="2xs">
+                  <CheckIcon size={15} color={GREEN} />
+                  <Caption color={GREEN} weight="semibold">
+                    Mark all read
+                  </Caption>
+                </Row>
+              </Pressable>
+            </Row>
+
+            <Tabs
+              tabs={notificationTabs}
+              activeTab={activeTab}
+              onChange={(id) => setActiveTab(id as TabFilter)}
+              variant="fixed"
+              equalWidth
+              activeBackgroundColor={GREEN}
+              inactiveBackgroundColor={WHITE}
+              activeTextColor={DARK}
+              inactiveTextColor={DARK}
+            />
+          </Stack>
+
+          {/* Inline category filters */}
+          <Stack gap="sm">
+            <Row align="center" justify="between">
+              <Heading variant="h4" color={DARK}>
+                Filter by category
+              </Heading>
+
+              {activeCategory !== "All" && (
+                <Pressable onPress={() => setActiveCategory("All")}>
+                  <Caption color={GREEN} weight="semibold">
+                    Clear filter
+                  </Caption>
+                </Pressable>
+              )}
+            </Row>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{
+                flexGrow: 0,
+                paddingRight: 16,
+              }}
+            >
+              <Row gap="xs" wrap>
+                {categories.map((category) => {
+                  const selected = activeCategory === category;
+
+                  return (
+                    <Button
+                      key={category}
+                      variant={selected ? "primary" : "outline"}
+                      size="sm"
+                      width={100}
+                      backgroundColor={selected ? GREEN : WHITE}
+                      textColor={selected ? WHITE : DARK}
+                      borderColor={selected ? GREEN : BORDER}
+                      onPress={() =>
+                        setActiveCategory(category as CategoryFilter)
+                      }
+                    >
+                      {category}
+                    </Button>
+                  );
+                })}
+              </Row>
+            </ScrollView>
+          </Stack>
+
+          <Divider color={BORDER} />
+
+          {/* Notification list */}
+          <Stack gap="md">
+            <Row align="center" justify="between">
+              <Heading variant="h3" color={DARK}>
+                Recent notifications
+              </Heading>
+
+              <Caption color={MUTED}>
+                {filteredNotifications.length} results
+              </Caption>
+            </Row>
+
+            {filteredNotifications.length > 0 ? (
+              <Stack gap="sm">
+                {filteredNotifications.map((notification) => (
+                  <NotificationCard
+                    key={notification.id}
+                    notification={notification}
+                    onPress={() => handleNotificationPress(notification.id)}
+                    onToggleRead={() => toggleRead(notification.id)}
+                  />
+                ))}
+              </Stack>
+            ) : (
+              <Box
+                backgroundColor={WHITE}
+                borderColor={BORDER}
+                borderWidth={1}
+                radius="lg"
+              >
+                <EmptyNotifications />
+              </Box>
+            )}
+          </Stack>
+
+          {/* Clear notifications */}
+          {notifications.length > 0 && (
+            <>
+              <Divider color={BORDER} />
+
+              <Pressable
+                onPress={clearAllNotifications}
+                backgroundColor={WHITE}
+                borderColor="#F2DCDC"
+                borderWidth={1}
+                radius="lg"
+                padding="md"
+              >
+                <Row align="center" justify="center" gap="sm">
+                  <TrashIcon />
+                  <Body color={RED} weight="semibold">
+                    Clear all notifications
+                  </Body>
+                </Row>
+              </Pressable>
+            </>
           )}
         </Stack>
-      </Stack>
+      </ScrollView>
     </View>
   );
 }

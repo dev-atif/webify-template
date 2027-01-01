@@ -413,7 +413,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
         marginTop: "10px"
     }}>
               <button onClick={handleConfirm} style={{
-        backgroundColor: "#0b4b89",
+        backgroundColor: "#174d32",
         color: "#ffffff",
         border: "none",
         padding: "12px 20px",

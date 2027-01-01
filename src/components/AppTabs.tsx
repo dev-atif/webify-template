@@ -1,9 +1,8 @@
 import React, { useState } from "react";
-import Svg, { Path, Circle, Rect } from "react-native-svg";
+import Svg, { Path, Circle } from "react-native-svg";
 
 import {
   BottomTabLayout,
-  Snackbar,
   Toast,
   View,
   useTheme,
@@ -12,45 +11,145 @@ import {
 } from "@groooh/react-native-webify";
 
 import HomeScreen from "./screens/Browse/HomeScreen";
-
-import SearchScreen from "./screens/Browse/FindWashScreen";
-import CarWashDetails from "./screens/Browse/PlaceDetails";
-import ChoosePackageScreen from "./screens/Browse/ChosePackage";
-import ScheduleScreen from "./screens/Browse/ScheduleScreen";
-import ReviewBookingScreen from "./screens/Browse/ConfirmBooking";
-import PaymentMethodScreen from "./screens/Browse/ConfirmPayment";
-
-import BookingsScreen from "./screens/Booking/Booking";
-import BookingDetailsScreen from "./screens/Booking/Detail";
-import FavoritesScreen from "./screens/Favourite/Favouites";
 import NotificationsScreen from "./screens/Notification/Notification";
-import AccountScreen from "./screens/Account/Account";
-import SettingsScreen from "./screens/Account/SettingScreen";
-import BrowseScreen from "./screens/Browse/SearchScreen";
-import { useWindowDimensions } from "react-native";
 import AllProductsPage from "./screens/Browse/SearchScreen";
 import ProductDetailPage from "./screens/Browse/ProductDetailScreen";
 
+import CartPage from "./screens/cart/CartPage";
+import CheckoutPage from "./screens/cart/Checkout";
+import ConfirmPage from "./screens/cart/ConfrimCheckout";
+
+import OrderPage from "./screens/Orders/OrderPage";
+import ProfilePage from "./screens/Account/Account";
+import { useWindowDimensions } from "react-native";
+
+const GREEN = "#174D32";
+const WHITE = "#FFFFFF";
+
+interface TabIconProps {
+  color?: string;
+  size?: number;
+}
+
+// Browse / Home Icon
+const HomeIcon = ({ color = GREEN, size = 22 }: TabIconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M3 10.5L12 3L21 10.5"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M5 9.5V20H19V9.5"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M9 20V13H15V20"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+// Shopping Cart Icon
+const CartIcon = ({ color = GREEN, size = 22 }: TabIconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M3 3H5L7.2 14.2C7.4 15.2 8.2 16 9.2 16H18C19 16 19.8 15.3 20 14.3L21 8H6"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Circle cx="10" cy="20" r="1.5" stroke={color} strokeWidth={1.8} />
+    <Circle cx="18" cy="20" r="1.5" stroke={color} strokeWidth={1.8} />
+  </Svg>
+);
+
+// Orders / Package Icon
+const OrdersIcon = ({ color = GREEN, size = 22 }: TabIconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M3 7L12 2.5L21 7V17L12 21.5L3 17V7Z"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M3.5 7.2L12 11.5L20.5 7.2"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M12 11.5V21"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+    />
+    <Path
+      d="M7.5 4.8L16.5 9.2"
+      stroke={color}
+      strokeWidth={1.5}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+// Notifications / Bell Icon
+const NotificationIcon = ({ color = GREEN, size = 22 }: TabIconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M18 8C18 4.7 15.3 2 12 2C8.7 2 6 4.7 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M10 21H14"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+// Account / User Icon
+const AccountIcon = ({ color = GREEN, size = 22 }: TabIconProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Circle cx="12" cy="8" r="4" stroke={color} strokeWidth={1.8} />
+    <Path
+      d="M4 21C4 17.1 7.1 14 11 14H13C16.9 14 20 17.1 20 21"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
 export const AppTabs: React.FC = () => {
   const { bg, text, border, colors } = useTheme();
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= 768;
+
   const [activeTabId, setActiveTabId] = useState("home");
 
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
-
-  const [snackbarVisible, setSnackbarVisible] = useState(false);
-  const [snackbarMsg, setSnackbarMsg] = useState("");
-
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
+const { width } = useWindowDimensions();
+const isDesktop = width >= 768;
+  const showToast = (message: string) => {
+    setToastMsg(message);
     setToastVisible(true);
-  };
-
-  const showSnackbar = (msg: string) => {
-    setSnackbarMsg(msg);
-    setSnackbarVisible(true);
   };
 
   const tabs: BottomTabScreenItem[] = [
@@ -58,144 +157,65 @@ export const AppTabs: React.FC = () => {
     {
       id: "home",
       label: "Browse",
-      icon: (
-        <Svg
-          width={20}
-          height={20}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <Circle cx={11} cy={11} r={8} />
-          <Path d="M21 21l-4.35-4.35" />
-        </Svg>
-      ),
+      icon: <HomeIcon color={activeTabId === "home" ? WHITE : GREEN} />,
       routes: {
         Home: (nav: BottomTabNavHelper) => <HomeScreen nav={nav} />,
+
         Search: (nav: BottomTabNavHelper) => (
           <AllProductsPage nav={nav} showToast={showToast} />
         ),
 
-        productDetail: (nav: BottomTabNavHelper) => <ProductDetailPage nav={nav} />,
-
-        // placeDetails: (nav: BottomTabNavHelper) => <CarWashDetails nav={nav} />,
-
-        PackageScreen: (nav: BottomTabNavHelper) => (
-          <ChoosePackageScreen nav={nav} />
-        ),
-
-        ScheduleScreen: (nav: BottomTabNavHelper) => (
-          <ScheduleScreen nav={nav} />
-        ),
-
-        ReviewBookingScreen: (nav: BottomTabNavHelper) => (
-          <ReviewBookingScreen nav={nav} />
-        ),
-
-        PaymentReview: (nav: BottomTabNavHelper) => (
-          <PaymentMethodScreen nav={nav} showToast={showToast} />
+        productDetail: (nav: BottomTabNavHelper) => (
+          <ProductDetailPage nav={nav} />
         ),
       },
     },
 
-    // Bookings
+    // Cart
     {
-      id: "booking",
-      label: "Bookings",
-      icon: (
-        <Svg
-          width={20}
-          height={20}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <Rect x={3} y={4} width={18} height={18} rx={2} ry={2} />
-          <Path d="M16 2v4" />
-          <Path d="M8 2v4" />
-          <Path d="M3 10h18" />
-        </Svg>
-      ),
+      id: "cart",
+      label: "Cart",
+      icon: <CartIcon color={activeTabId === "cart" ? WHITE : GREEN} />,
       routes: {
-        Booking: (nav: BottomTabNavHelper) => <BookingsScreen nav={nav} />,
+        Cart: (nav: BottomTabNavHelper) => <CartPage nav={nav} />,
 
-        detail: (nav: BottomTabNavHelper) => <BookingDetailsScreen nav={nav} />,
+        checkout: (nav: BottomTabNavHelper) => <CheckoutPage nav={nav} />,
+
+        ConfirmCheckout: (nav: BottomTabNavHelper) => <ConfirmPage nav={nav} />,
       },
     },
 
-    // Favorites
+    // Orders
     {
-      id: "favorites",
-      label: "Favorites",
-      icon: (
-        <Svg
-          width={20}
-          height={20}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <Path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-        </Svg>
-      ),
+      id: "orders",
+      label: "Orders",
+      icon: <OrdersIcon color={activeTabId === "orders" ? WHITE : GREEN} />,
       routes: {
-        Favorites: (nav: BottomTabNavHelper) => <FavoritesScreen nav={nav} />,
+        Orders: (_nav: BottomTabNavHelper) => <OrderPage />,
       },
     },
-    // Notification
+
+    // Notifications
     {
       id: "notifications",
       label: "Notifications",
       icon: (
-        <Svg
-          width={20}
-          height={20}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <Path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <Path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </Svg>
+        <NotificationIcon
+          color={activeTabId === "notifications" ? WHITE : GREEN}
+        />
       ),
       routes: {
-        Notifications: () => <NotificationsScreen />,
+        Notifications: (_nav: BottomTabNavHelper) => <NotificationsScreen />,
       },
     },
+
     // Account
     {
       id: "account",
       label: "Account",
-      icon: (
-        <Svg
-          width={20}
-          height={20}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <Path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-          <Circle cx={12} cy={7} r={4} />
-        </Svg>
-      ),
+      icon: <AccountIcon color={activeTabId === "account" ? WHITE : GREEN} />,
       routes: {
-        Account: (nav: BottomTabNavHelper) => <AccountScreen nav={nav} />,
-        setting: (nav: BottomTabNavHelper) => <SettingsScreen nav={nav} />,
+        Account: (_nav: BottomTabNavHelper) => <ProfilePage />,
       },
     },
   ];
@@ -212,22 +232,12 @@ export const AppTabs: React.FC = () => {
         bg={bg.surface}
         borderColor={border.default}
         activePillColor={colors.primary[500]}
-        activeTextColor={isDesktop ? "#ffff" : "#000000"}
-        activeIconColor="#FFFFFF"
+        activeTextColor={isDesktop ? WHITE : "#000000"}
+        activeIconColor={WHITE}
         inactiveTextColor={text.secondary}
         fontFamily="Parkinsans"
         fixed
         hideTabBarOnNested
-      />
-
-      <Snackbar
-        visible={snackbarVisible}
-        message={snackbarMsg}
-        onDismiss={() => setSnackbarVisible(false)}
-        action={{
-          label: "OK",
-          onPress: () => setSnackbarVisible(false),
-        }}
       />
 
       <Toast

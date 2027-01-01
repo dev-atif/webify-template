@@ -522,7 +522,7 @@ export default function SearchScreen({ nav }: {
             height: "40px",
             padding: "10px 14px 10px 36px"
         }} onFocus={e => {
-            e.currentTarget.style.borderColor = "#0b4b89";
+            e.currentTarget.style.borderColor = "#174d32";
         }} onBlur={e => {
             e.currentTarget.style.borderColor = "#EAE5DF";
         }} className="webify-ph-input"/>
@@ -818,8 +818,8 @@ export default function SearchScreen({ nav }: {
                 ]).map((opt: any) => {
                     const isSelected = opt.value === (String(draftFilters.minRating));
                     const isDisabled = Boolean(false) || Boolean(opt.disabled);
-                    const accent = ("#0b4b89");
-                    const accentBg = ("#ebf1f6");
+                    const accent = ("#174d32");
+                    const accentBg = ("#ecf1ef");
                     const primaryText = "#ffffff";
                     const __webifyRadioVariant: string = ("buttons");
                     const isButtons = __webifyRadioVariant === "buttons";
@@ -863,7 +863,7 @@ export default function SearchScreen({ nav }: {
                   {isSelected && (<span style={{ width: "10px", height: "10px", borderRadius: "9999px", backgroundColor: accent, display: "block" }}/>)}
                 </span>)}
               <span style={{ display: "flex", flexDirection: "column", gap: "2px", flex: isCards ? 1 : undefined }}>
-                <span style={{ fontSize: "14px", fontWeight: isSelected ? "600" : "500", color: isButtons ? (isSelected ? primaryText : "#382B29") : isBox ? (isSelected ? "#07335d" : "#382B29") : "#382B29" }}>
+                <span style={{ fontSize: "14px", fontWeight: isSelected ? "600" : "500", color: isButtons ? (isSelected ? primaryText : "#382B29") : isBox ? (isSelected ? "#103422" : "#382B29") : "#382B29" }}>
                   {opt.label}
                 </span>
                 {opt.description && !isButtons && (<span style={{ fontSize: "12px", color: "#817773" }}>{opt.description}</span>)}
