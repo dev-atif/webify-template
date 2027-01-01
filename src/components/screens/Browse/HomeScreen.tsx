@@ -1,6 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Platform, ScrollView, useWindowDimensions } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
+import React, { useState } from "react";
+import { ScrollView, useWindowDimensions } from "react-native";
 
 import {
   View,
@@ -12,843 +11,679 @@ import {
   Caption,
   Pressable,
   Image,
-  SearchInput,
   Divider,
-  useTheme,
-  Checkbox,
-  BottomTabNavHelper,
+  FileUpload,
+  UploadedFile,
+  Grid,
 } from "@groooh/react-native-webify";
+import { BottomTabNavHelper } from "@groooh/react-native-webify/web";
 
-type IconName =
-  | "location"
-  | "search"
-  | "close"
-  | "chevron"
-  | "star"
-  | "heart"
-  | "filter"
-  | "map"
-  | "sort"
-  | "browse"
-  | "booking"
-  | "bell"
-  | "user";
+const GREEN = "#174D32";
+const DARK = "#173A2B";
+const LIGHT_GREEN = "#EAF5E9";
+const MUTED = "#78877D";
+const BORDER = "#E8EDE9";
+const WHITE = "#FFFFFF";
 
-type CarWash = {
-  id: number;
-  name: string;
-  distance: number;
-  rating: number;
-  reviews: number;
+type Category = {
+  title: string;
+  description: string;
   image: string;
 };
 
-const CAR_WASHES: CarWash[] = [
+type Promotion = {
+  title: string;
+  description: string;
+  offer: string;
+  background: string;
+  image: string;
+};
+
+const categories: Category[] = [
   {
-    id: 1,
-    name: "Newburgh Auto Spa",
-    distance: 0.31,
-    rating: 4,
-    reviews: 12,
-    image:
-      "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=500&auto=format&fit=crop&q=85",
+    title: "Pain Relief",
+    description: "Body & joint care",
+    image: "https://images.unsplash.com/photo-1518611012118-696072aa579a?w=500",
   },
   {
-    id: 2,
-    name: "Blauvelt Auto Spa",
-    distance: 1.23,
-    rating: 3,
-    reviews: 23,
-    image:
-      "https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=500&auto=format&fit=crop&q=85",
+    title: "Diabetes Care",
+    description: "Daily glucose care",
+    image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=500",
   },
   {
-    id: 3,
-    name: "Xclusive Car Spa",
-    distance: 0.48,
-    rating: 4,
-    reviews: 36,
-    image:
-      "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=500&auto=format&fit=crop&q=85",
+    title: "Kidney Care",
+    description: "Specialized wellness",
+    image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=500",
   },
   {
-    id: 4,
-    name: "Hydros Auto Spa",
-    distance: 1.2,
-    rating: 5,
-    reviews: 531,
-    image:
-      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=500&auto=format&fit=crop&q=85",
+    title: "Liver Care",
+    description: "Support your health",
+    image: "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=500",
   },
   {
-    id: 5,
-    name: "Best Auto Spa",
-    distance: 0.31,
-    rating: 5,
-    reviews: 12,
-    image:
-      "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=500&auto=format&fit=crop&q=85",
+    title: "Respiratory",
+    description: "Breathe comfortably",
+    image: "https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=500",
+  },
+  {
+    title: "Eye Care",
+    description: "Everyday eye health",
+    image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=500",
   },
 ];
 
-const POPULAR_WASHES = [
+const promotions: Promotion[] = [
   {
-    id: 5,
-    name: "Best Auto Spa",
-    distance: 0.31,
-    rating: 5,
-    reviews: 12,
-    image:
-      "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=500&auto=format&fit=crop&q=85",
+    title: "Mother & Baby Care",
+    description: "Care for every little moment.",
+    offer: "5% Cashback",
+    background: "#F8E9DF",
+    image: "https://images.unsplash.com/photo-1511895426328-dc8714191300?w=600",
   },
   {
-    id: 4,
-    name: "Hydros Auto Spa",
-    distance: 1.2,
-    rating: 5,
-    reviews: 531,
-    image:
-      "https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=500&auto=format&fit=crop&q=85",
+    title: "Headache & Migraine",
+    description: "Find everyday relief.",
+    offer: "10% OFF",
+    background: "#E3F0E9",
+    image: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=600",
   },
   {
-    id: 6,
-    name: "VIP Car Wash",
-    distance: 0.8,
-    rating: 4,
-    reviews: 86,
-    image:
-      "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=500&auto=format&fit=crop&q=85",
+    title: "Cold & Flu Care",
+    description: "Feel better, sooner.",
+    offer: "10% OFF",
+    background: "#F8F0D9",
+    image: "https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=600",
   },
 ];
 
-// -----------------------------------------------------------------------------
-// Icons
-// -----------------------------------------------------------------------------
+// BRAND
 
-function BrowseIcon({
-  name,
-  color,
-  size = 20,
-  filled = false,
-}: {
-  name: IconName;
-  color: string;
-  size?: number;
-  filled?: boolean;
-}) {
-  const { colors } = useTheme();
-
-  const common = {
-    fill: "none" as const,
-    stroke: color,
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
-
+function Brand() {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      {name === "location" && (
-        <>
-          <Path
-            d="M12 22s8-7.2 8-13a8 8 0 1 0-16 0c0 5.8 8 13 8 13Z"
-            fill={color}
-            stroke={color}
-            strokeWidth={1.5}
-          />
-          <Circle cx="12" cy="9" r="2.7" fill={colors.light} stroke="none" />
-        </>
-      )}
-
-      {name === "search" && (
-        <>
-          <Circle {...common} cx="10.8" cy="10.8" r="7" />
-          <Path {...common} d="m16 16 5 5" />
-        </>
-      )}
-
-      {name === "close" && <Path {...common} d="m6 6 12 12M18 6 6 18" />}
-
-      {name === "chevron" && <Path {...common} d="m9 5 7 7-7 7" />}
-
-      {name === "star" && (
-        <Path
-          d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9L12 2.8Z"
-          fill={color}
-          stroke={color}
-          strokeWidth={1}
-        />
-      )}
-
-      {name === "heart" && (
-        <Path
-          d="M20.8 8.8c0 4.3-8.8 10.2-8.8 10.2S3.2 13.1 3.2 8.8A4.7 4.7 0 0 1 12 6.3a4.7 4.7 0 0 1 8.8 2.5Z"
-          fill={filled ? color : "none"}
-          stroke={color}
-          strokeWidth={1.8}
-          strokeLinejoin="round"
-        />
-      )}
-
-      {name === "filter" && (
-        <Path {...common} d="M4 5h16l-6.3 7.2v5.5l-3.4 1.8v-7.3L4 5Z" />
-      )}
-
-      {name === "map" && (
-        <>
-          <Path {...common} d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" />
-          <Path {...common} d="M9 3v15M15 6v15" />
-        </>
-      )}
-
-      {name === "sort" && <Path {...common} d="M5 7h14M8 12h8M10 17h4" />}
-
-      {name === "browse" && (
-        <>
-          <Circle {...common} cx="10.5" cy="10.5" r="7.5" />
-          <Path {...common} d="m16 16 5 5" />
-        </>
-      )}
-
-      {name === "booking" && (
-        <>
-          <Path {...common} d="M5 3h14v18H5z" />
-          <Path {...common} d="M8 7h8M8 11h2M13 11h3M8 15h2M13 15h3M8 18h8" />
-        </>
-      )}
-
-      {name === "bell" && (
-        <>
-          <Path
-            {...common}
-            d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"
-          />
-          <Path {...common} d="M10 21h4" />
-        </>
-      )}
-
-      {name === "user" && (
-        <>
-          <Circle {...common} cx="12" cy="8" r="4" />
-          <Path {...common} d="M4 21a8 8 0 0 1 16 0" />
-        </>
-      )}
-    </Svg>
-  );
-}
-
-// -----------------------------------------------------------------------------
-// Rating
-// -----------------------------------------------------------------------------
-
-function Rating({ rating, reviews }: { rating: number; reviews: number }) {
-  const { colors } = useTheme();
-
-  return (
-    <Row align="center" gap={1}>
-      {Array.from({ length: 5 }).map((_, index) => (
-        <BrowseIcon
-          key={index}
-          name="star"
-          size={12}
-          color={index < rating ? colors.warning[500] : colors.gray[300]}
-        />
-      ))}
-
-      <Caption color={colors.gray[400]}>{reviews}</Caption>
-    </Row>
-  );
-}
-
-// -----------------------------------------------------------------------------
-// Promotional card
-// -----------------------------------------------------------------------------
-
-function PromoCard({ width = 326 }: { width?: number }) {
-  const { colors } = useTheme();
-
-  return (
-    <Box
-      width={width}
-      height={190}
-      radius="lg"
-      backgroundColor={colors.gray[500]}
-    >
-      <Stack width="100%" height={190} gap={0} position="relative">
-        <Image
-          source={{
-            uri: "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1000&auto=format&fit=crop&q=90",
-          }}
-          width="100%"
-          height={190}
-          resizeMode="cover"
-          radius="lg"
-        />
-
+    <Pressable>
+      <Row align="center" gap="sm">
         <Box
-          width="100%"
-          height={190}
-          backgroundColor="rgba(0,0,0,0.48)"
+          width={42}
+          height={42}
+          radius="lg"
+          backgroundColor={GREEN}
           align="center"
           justify="center"
-          padding="md"
-          radius="lg"
-          position="absolute"
-          top={0}
-          left={0}
-          right={0}
-          bottom={0}
         >
-          <Caption color={colors.light}>Richard's Autospa</Caption>
+          <Heading variant="h4" color={WHITE}>
+            M
+          </Heading>
+        </Box>
 
-          <Heading
-            variant="h3"
-            color={colors.light}
-            weight="bold"
-            textAlign="center"
-          >
-            Car Wash & Detailing
+        <Stack gap={0}>
+          <Heading variant="h4" color={DARK}>
+            Medicare
           </Heading>
 
-          <Body color={colors.success[500]} weight="bold">
-            Get 30% off
-          </Body>
-        </Box>
-      </Stack>
+          <Caption color={MUTED}>YOUR HEALTH PARTNER</Caption>
+        </Stack>
+      </Row>
+    </Pressable>
+  );
+}
+
+// SEARCH BAR
+
+function SearchBar() {
+  return (
+    <Box
+      width="100%"
+      backgroundColor="#F5F7F5"
+      radius="full"
+      paddingX="lg"
+      paddingY="md"
+    >
+      <Row align="center" gap="md">
+        <Body color={GREEN}>⌕</Body>
+
+        <Body color={MUTED}>Search medicines, products and healthcare...</Body>
+      </Row>
     </Box>
   );
 }
 
-// -----------------------------------------------------------------------------
-// Popular car wash card
-// -----------------------------------------------------------------------------
+// HEADER
 
-function PopularCard({
-  item,
-  onPress,
+// HERO SECTION
+
+function HeroSection({
+  isDesktop,
+  nav,
 }: {
-  item: (typeof POPULAR_WASHES)[number];
-  onPress: () => void;
+  isDesktop: boolean;
+  nav: BottomTabNavHelper;
 }) {
-  const { text, colors } = useTheme();
+  const HeroContent = () => (
+    <Stack flex={1} gap="lg">
+      <Box
+        alignSelf="flex-start"
+        backgroundColor="#D7EBD9"
+        radius="full"
+        paddingX="md"
+        paddingY="sm"
+      >
+        <Caption color={GREEN} weight="bold">
+          YOUR HEALTH, MADE SIMPLE
+        </Caption>
+      </Box>
+
+      <Heading variant="h1" color={DARK}>
+        Better health.{"\n"}Delivered to you.
+      </Heading>
+
+      <Body color="#526B5A">
+        Get your medicines and healthcare essentials delivered conveniently to
+        your doorstep. Trusted care, whenever you need it.
+      </Body>
+
+      <Stack gap="sm">
+        <Pressable
+          backgroundColor={GREEN}
+          radius="full"
+          paddingX="xl"
+          paddingY="lg"
+          alignSelf="flex-start"
+          onPress={() => nav.push("Search")}
+        >
+          <Body color={WHITE} weight="bold">
+            Explore medicines →
+          </Body>
+        </Pressable>
+
+        <Pressable paddingY="sm" alignSelf="flex-start">
+          <Body color={GREEN} weight="bold">
+            Learn more
+          </Body>
+        </Pressable>
+      </Stack>
+
+      <Row gap="lg" wrap>
+        <Stack gap="xs">
+          <Heading variant="h4" color={GREEN}>
+            100%
+          </Heading>
+          <Caption color={MUTED}>Genuine products</Caption>
+        </Stack>
+
+        <Stack gap="xs">
+          <Heading variant="h4" color={GREEN}>
+            24/7
+          </Heading>
+          <Caption color={MUTED}>Online ordering</Caption>
+        </Stack>
+
+        <Stack gap="xs">
+          <Heading variant="h4" color={GREEN}>
+            Easy
+          </Heading>
+          <Caption color={MUTED}>Home delivery</Caption>
+        </Stack>
+      </Row>
+    </Stack>
+  );
+
+  const HeroImage = () => (
+    <Box
+      width="100%"
+      height={isDesktop ? 420 : 230}
+      radius="2xl"
+      backgroundColor="#D5E8D7"
+    >
+      <Image
+        source={{
+          uri: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=1000",
+        }}
+        width="100%"
+        height="100%"
+        resizeMode="cover"
+      />
+    </Box>
+  );
 
   return (
-    <Pressable width={155} onPress={onPress}>
-      <Box width={155} height={102} radius="md">
+    <Box
+      width="100%"
+      backgroundColor={LIGHT_GREEN}
+      radius="2xl"
+      padding={isDesktop ? "2xl" : "lg"}
+    >
+      {isDesktop ? (
+        <Row align="center" gap="2xl">
+          <HeroContent />
+
+          <Box flex={1}>
+            <HeroImage />
+          </Box>
+        </Row>
+      ) : (
+        <Stack gap="xl">
+          <HeroContent />
+          <HeroImage />
+        </Stack>
+      )}
+    </Box>
+  );
+}
+
+// SERVICE HIGHLIGHTS
+
+function ServiceHighlights({ isDesktop }: { isDesktop: boolean }) {
+  const services = [
+    {
+      icon: "✓",
+      title: "Verified products",
+      description: "Quality you can trust.",
+    },
+    {
+      icon: "↗",
+      title: "Convenient delivery",
+      description: "Healthcare at your door.",
+    },
+    {
+      icon: "♡",
+      title: "Customer care",
+      description: "Support when you need it.",
+    },
+  ];
+
+  return (
+    <Stack
+      width="100%"
+      backgroundColor="#F7F9F7"
+      radius="xl"
+      padding="lg"
+      gap="lg"
+    >
+      {services.map((service) => (
+        <Row key={service.title} align="center" gap="md">
+          <Box
+            width={44}
+            height={44}
+            radius="full"
+            backgroundColor="#E2EFE4"
+            align="center"
+            justify="center"
+          >
+            <Heading variant="h4" color={GREEN}>
+              {service.icon}
+            </Heading>
+          </Box>
+
+          <Stack gap="xs">
+            <Heading variant="h5" color={DARK}>
+              {service.title}
+            </Heading>
+
+            <Caption color={MUTED}>{service.description}</Caption>
+          </Stack>
+        </Row>
+      ))}
+    </Stack>
+  );
+}
+
+// SECTION HEADER
+
+function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  action,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  action?: string;
+}) {
+  return (
+    <Stack width="100%" gap="sm">
+      <Caption color={GREEN} weight="bold">
+        {eyebrow}
+      </Caption>
+
+      <Heading variant="h2" color={DARK}>
+        {title}
+      </Heading>
+
+      <Body color={MUTED}>{description}</Body>
+
+      {action && (
+        <Pressable alignSelf="flex-start">
+          <Body color={GREEN} weight="bold">
+            {action} →
+          </Body>
+        </Pressable>
+      )}
+    </Stack>
+  );
+}
+
+// CATEGORY CARD
+
+function CategoryCard({
+  category,
+  isDesktop,
+}: {
+  category: Category;
+  isDesktop: boolean;
+}) {
+  return (
+    <Pressable
+      width={isDesktop ? "31%" : "47%"}
+      backgroundColor="#F7F9F7"
+      radius="xl"
+      padding="sm"
+      gap="md"
+    >
+      <Box
+        width="100%"
+        height={isDesktop ? 150 : 105}
+        radius="lg"
+        backgroundColor="#E8EFE9"
+      >
         <Image
-          source={{ uri: item.image }}
+          source={{ uri: category.image }}
           width="100%"
           height="100%"
           resizeMode="cover"
         />
       </Box>
 
-      <Stack paddingTop="xs" gap={1}>
-        <Body color={text.primary} weight="medium" numberOfLines={1}>
-          {item.name}
+      <Stack gap="xs">
+        <Heading variant="h5" color={DARK}>
+          {category.title}
+        </Heading>
+
+        <Caption color={MUTED}>{category.description}</Caption>
+
+        <Body color={GREEN} weight="bold">
+          Explore →
         </Body>
-
-        <Row align="center" gap={1}>
-          <BrowseIcon name="location" size={13} color={colors.gray[400]} />
-          <Caption color={text.secondary}>{item.distance} mi away</Caption>
-        </Row>
-
-        <Rating rating={item.rating} reviews={item.reviews} />
       </Stack>
     </Pressable>
   );
 }
 
-// -----------------------------------------------------------------------------
-// Car wash list item
-// -----------------------------------------------------------------------------
+// CATEGORIES SECTION
 
-function CarWashRow({
-  item,
-  favorite,
-  onFavorite,
-  onPress,
-}: {
-  item: CarWash;
-  favorite: boolean;
-  onFavorite: () => void;
-  onPress: () => void;
-}) {
-  const { text, colors } = useTheme();
-
+function CategoriesSection({ isDesktop }: { isDesktop: boolean }) {
   return (
-    <Row align="center" gap="md" paddingY="sm">
-      <Pressable flex={1} onPress={onPress}>
-        <Row align="center" gap="md">
-          <Box width={80} height={80} radius="md">
-            <Image
-              source={{ uri: item.image }}
-              width="100%"
-              height="100%"
-              resizeMode="cover"
-            />
-          </Box>
+    <Stack width="100%" gap="xl">
+      <SectionHeader
+        eyebrow="SHOP BY CATEGORY"
+        title="Healthcare essentials"
+        description="Find the right care for your everyday needs."
+        action="View all categories"
+      />
 
-          <Stack flex={1} gap={1}>
-            <Body color={text.primary} weight="medium">
-              {item.name}
-            </Body>
-
-            <Row align="center" gap={1}>
-              <BrowseIcon name="location" color={colors.gray[500]} size={13} />
-              <Caption color={text.secondary}>
-                {item.distance.toFixed(2)} mi away
-              </Caption>
-            </Row>
-
-            <Rating rating={item.rating} reviews={item.reviews} />
-          </Stack>
-        </Row>
-      </Pressable>
-
-      <Pressable
-        width={36}
-        height={36}
-        radius="full"
-        backgroundColor={colors.gray[100]}
-        align="center"
-        justify="center"
-        onPress={onFavorite}
-      >
-        <BrowseIcon
-          name="heart"
-          size={20}
-          color={favorite ? colors.error[500] : colors.gray[400]}
-          filled={favorite}
-        />
-      </Pressable>
-    </Row>
-  );
-}
-
-// -----------------------------------------------------------------------------
-// Filter chip
-// -----------------------------------------------------------------------------
-
-function FilterChip({
-  label,
-  icon,
-  active,
-  onPress,
-}: {
-  label: string;
-  icon: IconName;
-  active?: boolean;
-  onPress: () => void;
-}) {
-  const { colors, border } = useTheme();
-
-  return (
-    <Pressable
-      flex={1}
-      onPress={onPress}
-      backgroundColor={active ? colors.primary[500] : colors.gray[100]}
-      paddingY="sm"
-      paddingX="xs"
-      radius="md"
-    >
-      <Row align="center" justify="center" gap="xs">
-        <BrowseIcon
-          name={icon}
-          size={15}
-          color={active ? colors.light : colors.gray[500]}
-        />
-
-        <Caption
-          color={active ? colors.light : colors.gray[500]}
-          weight="medium"
-        >
-          {label}
-        </Caption>
+      <Row width="100%" gap="md" wrap>
+        {categories.map((category) => (
+          <CategoryCard
+            key={category.title}
+            category={category}
+            isDesktop={isDesktop}
+          />
+        ))}
       </Row>
-    </Pressable>
+    </Stack>
   );
 }
 
-// -----------------------------------------------------------------------------
-// Map preview
-// -----------------------------------------------------------------------------
+// PRESCRIPTION UPLOAD
 
-function MiniMap({ items }: { items: CarWash[] }) {
-  const { colors } = useTheme();
-
-  const positions = [
-    { x: 95, y: 75 },
-    { x: 240, y: 145 },
-    { x: 275, y: 55 },
-    { x: 155, y: 165 },
-    { x: 55, y: 145 },
-  ];
+function PrescriptionUploadCard({ isDesktop }: { isDesktop: boolean }) {
+  const [files, setFiles] = useState<UploadedFile[]>([]);
 
   return (
-    <Box
-      width="100%"
-      height={220}
-      radius="lg"
-      backgroundColor={colors.gray[100]}
-    >
-      <Svg width="100%" height="220" viewBox="0 0 340 220">
-        <Path
-          d="M-10 40 350 180M-20 150 350 30M80-10 160 240M270-10 210 240"
-          stroke={colors.light}
-          strokeWidth={13}
+    <Box width="100%" backgroundColor={GREEN} radius="xl" padding="xl">
+      <Stack gap="lg">
+        <Caption color="#B9DCC1" weight="bold">
+          QUICK & EASY ORDERING
+        </Caption>
+
+        <Heading variant="h3" color={WHITE}>
+          Have a prescription?
+        </Heading>
+
+        <Body color="#E2EFE5">
+          Upload your prescription and let us take care of the rest.
+        </Body>
+
+        <FileUpload
+          files={files}
+          onFilesChange={setFiles}
+          accept="image/jpeg,image/png,application/pdf"
+          multiple={false}
+          maxSizeMB={10}
+          label="Upload prescription"
+          helperText="Choose JPG, PNG or PDF · Maximum 10 MB"
+          borderColor="#B9DCC1"
+          textColor="#FFFFFF"
+          highlightTextColor="#FFFFFF"
         />
 
-        <Path
-          d="M-10 40 350 180M-20 150 350 30M80-10 160 240M270-10 210 240"
-          stroke={colors.gray[300]}
-          strokeWidth={1.5}
-        />
-
-        <Path
-          d="M0 105 340 105M170 0 170 220"
-          stroke={colors.light}
-          strokeWidth={7}
-        />
-
-        {items.slice(0, 5).map((item, index) => {
-          const position = positions[index];
-
-          return (
-            <React.Fragment key={item.id}>
-              <Circle
-                cx={position.x}
-                cy={position.y}
-                r={12}
-                fill={colors.primary[500]}
-              />
-              <Circle
-                cx={position.x}
-                cy={position.y}
-                r={4}
-                fill={colors.light}
-              />
-            </React.Fragment>
-          );
-        })}
-      </Svg>
+        <Caption color="#B9DCC1">Accepted formats: JPG, PNG and PDF.</Caption>
+      </Stack>
     </Box>
   );
 }
 
-// -----------------------------------------------------------------------------
-// Home screen
-// -----------------------------------------------------------------------------
+// PROMOTION CARD
 
-export default function HomeScreen({ nav }: { nav: BottomTabNavHelper }) {
-  const { width } = useWindowDimensions();
-  const { bg, text, colors } = useTheme();
+function PromotionCard({
+  promotion,
+  isDesktop,
+}: {
+  promotion: Promotion;
+  isDesktop: boolean;
+}) {
+  return (
+    <Box
+      width={isDesktop ? "31%" : "100%"}
+      radius="xl"
+      backgroundColor={promotion.background}
+      padding="lg"
+      gap="md"
+    >
+      <Stack gap="md">
+        <Box
+          alignSelf="flex-start"
+          backgroundColor={WHITE}
+          radius="full"
+          paddingX="md"
+          paddingY="xs"
+        >
+          <Caption color={GREEN} weight="bold">
+            SPECIAL OFFER
+          </Caption>
+        </Box>
 
-  const isDesktop = Platform.OS === "web" && width >= 1024;
-  const isTablet = width >= 600 && width < 1024;
+        <Heading variant="h4" color={DARK}>
+          {promotion.title}
+        </Heading>
 
-  const horizontalPadding = isDesktop ? 60 : isTablet ? 24 : 16;
-  const contentMaxWidth = 1100;
+        <Caption color="#536258">{promotion.description}</Caption>
 
-  const promoWidth = Math.min(
-    isDesktop ? 380 : isTablet ? 340 : width - horizontalPadding * 2,
-    contentMaxWidth,
+        <Heading variant="h3" color={GREEN}>
+          {promotion.offer}
+        </Heading>
+
+        <Pressable alignSelf="flex-start">
+          <Body color={DARK} weight="bold">
+            Shop now →
+          </Body>
+        </Pressable>
+      </Stack>
+
+      <Box width="100%" height={isDesktop ? 155 : 145} radius="lg">
+        <Image
+          source={{ uri: promotion.image }}
+          width="100%"
+          height="100%"
+          resizeMode="cover"
+        />
+      </Box>
+    </Box>
   );
+}
 
-  const [search, setSearch] = useState("");
-  const [showSearch, setShowSearch] = useState(false);
-  const [sortBy, setSortBy] = useState<"Top Rated" | "Nearest">("Top Rated");
-  const [showSort, setShowSort] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
-  const [topRatedOnly, setTopRatedOnly] = useState(false);
-  const [showMap, setShowMap] = useState(false);
-  const [activeTab, setActiveTab] = useState("Browse");
-  const [favorites, setFavorites] = useState<number[]>([]);
+// PROMOTIONS SECTION
 
-  const filteredWashes = useMemo(() => {
-    let result = CAR_WASHES.filter((item) =>
-      item.name.toLowerCase().includes(search.trim().toLowerCase()),
-    );
+function PromotionsSection({ isDesktop }: { isDesktop: boolean }) {
+  return (
+    <Stack width="100%" gap="xl">
+      <SectionHeader
+        eyebrow="EXCLUSIVE DEALS"
+        title="Offers worth exploring"
+        description="Discover special savings on selected healthcare essentials."
+        action="View all offers"
+      />
 
-    if (topRatedOnly) {
-      result = result.filter((item) => item.rating >= 4);
-    }
+      <Row width="100%" gap="md" wrap>
+        {promotions.map((promotion) => (
+          <PromotionCard
+            key={promotion.title}
+            promotion={promotion}
+            isDesktop={isDesktop}
+          />
+        ))}
+      </Row>
+    </Stack>
+  );
+}
 
-    if (activeTab === "Favorites") {
-      result = result.filter((item) => favorites.includes(item.id));
-    }
+// NEWSLETTER
 
-    return [...result].sort((a, b) =>
-      sortBy === "Nearest" ? a.distance - b.distance : b.rating - a.rating,
-    );
-  }, [search, sortBy, topRatedOnly, activeTab, favorites]);
+function NewsletterSection({ isDesktop }: { isDesktop: boolean }) {
+  return (
+    <Box width="100%" backgroundColor="#EAF5E9" radius="xl" padding="xl">
+      <Stack gap="lg">
+        <Heading variant="h3" color={DARK}>
+          Stay informed. Stay healthy.
+        </Heading>
 
-  const toggleFavorite = (id: number) => {
-    setFavorites((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id],
-    );
-  };
+        <Body color="#617366">
+          Get healthcare updates, wellness tips and exclusive offers.
+        </Body>
+
+        <Pressable
+          backgroundColor={GREEN}
+          radius="full"
+          paddingX="xl"
+          paddingY="lg"
+          alignSelf="flex-start"
+        >
+          <Body color={WHITE} weight="bold">
+            Join our community →
+          </Body>
+        </Pressable>
+      </Stack>
+    </Box>
+  );
+}
+
+// FOOTER
+
+export function Footer({ isDesktop }: { isDesktop: boolean }) {
+  const footerGroups = [
+    {
+      title: "Company",
+      links: ["About Medicare", "Our services", "Contact us"],
+    },
+    {
+      title: "Customer care",
+      links: ["Help center", "Shipping information", "Returns"],
+    },
+    {
+      title: "Legal",
+      links: ["Privacy policy", "Terms of service", "Disclaimer"],
+    },
+  ];
 
   return (
-    <View
-      width="100%"
-      backgroundColor={bg.surface}
-      padding={"lg"}
-      paddingTop={40}
-      radius="lg"
-    >
-      <Stack flex={1} gap={0}>
-        <View>
-          {/* Location header */}
+    <Stack width="100%" gap="xl" paddingTop="xl">
+      <Divider color={BORDER} />
 
-          <Row align="center" justify="between">
-            <Row align="center" gap="sm">
-              <BrowseIcon
-                name="location"
-                color={colors.primary[500]}
-                size={23}
-              />
+      <Grid columns={{ base: 1, sm: 2, xl: 4 }} gap="xl">
+        {/* Brand */}
+        <Stack gap="md">
+          <Brand />
 
-              <Stack gap={0}>
-                <Caption color={text.secondary}>Your Location</Caption>
-                <Body color={text.primary} weight="bold">
-                  Brooklyn, New York City
-                </Body>
-              </Stack>
-            </Row>
+          <Body color={MUTED}>
+            Making healthcare more accessible, convenient and simple.
+          </Body>
 
-            <Pressable
-              width={40}
-              height={40}
-              align="center"
-              justify="center"
-              onPress={() => nav.push("Search")}
-            >
-              <BrowseIcon name={"search"} color={text.primary} size={24} />
-            </Pressable>
-          </Row>
+          <Caption color={GREEN}>Your health is our priority.</Caption>
+        </Stack>
 
-          <Box paddingTop="md" width="100%">
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{
-                paddingRight: 8,
-                flexDirection: "row",
-                alignItems: "flex-start",
-              }}
-            >
-              <Box marginRight={16}>
-                <PromoCard width={promoWidth} />
-              </Box>
+        {/* Footer groups */}
+        {footerGroups.map((group) => (
+          <Stack key={group.title} gap="md">
+            <Heading variant="h5" color={DARK}>
+              {group.title}
+            </Heading>
 
-              <Box marginRight={16}>
-                <PromoCard width={promoWidth} />
-              </Box>
-            </ScrollView>
-          </Box>
-
-          {/* Popular heading */}
-
-          <Box paddingTop="xl" paddingBottom="md">
-            <Row align="center" justify="between">
-              <Heading variant="h4" color={text.primary} weight="bold">
-                Popular Car Wash
-              </Heading>
-
-              <Pressable
-                onPress={() => {
-                  setActiveTab("Browse");
-                  setSearch("");
-                }}
-              >
-                <Row align="center" gap={1}>
-                  <Caption color={text.secondary}>See all</Caption>
-                  <BrowseIcon name="chevron" color={text.secondary} size={14} />
-                </Row>
+            {group.links.map((link) => (
+              <Pressable key={link}>
+                <Caption color={MUTED}>{link}</Caption>
               </Pressable>
-            </Row>
-          </Box>
-
-          {/* Popular car washes */}
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingRight: 8,
-              flexDirection: "row",
-              alignItems: "flex-start",
-            }}
-          >
-            {POPULAR_WASHES.map((item) => (
-              <Box key={item.id} marginRight={16}>
-                <PopularCard
-                  item={item}
-                  onPress={() => {
-                    setActiveTab("Browse");
-                    setSearch(item.name);
-                    setShowSearch(true);
-                  }}
-                />
-              </Box>
             ))}
-          </ScrollView>
+          </Stack>
+        ))}
+      </Grid>
 
-          {/* Filter controls */}
+      <Divider color={BORDER} />
 
-          <Box paddingTop="lg" width="100%">
-            <Row
-              width="100%"
-              align="center"
-              gap="xs"
-              backgroundColor={colors.gray[100]}
-              radius="md"
-              padding="xs"
-            >
-              <FilterChip
-                label={sortBy}
-                icon="sort"
-                active={showSort}
-                onPress={() => {
-                  setShowSort((current) => !current);
-                  setShowFilters(false);
-                }}
-              />
+      <Row width="100%" justify="between" align="center" gap="md" wrap>
+        <Caption color={MUTED}>© 2027 Medicare. All rights reserved.</Caption>
 
-              <FilterChip
-                label={showMap ? "List" : "Map"}
-                icon="map"
-                active={showMap}
-                onPress={() => setShowMap((current) => !current)}
-              />
+        <Caption color={MUTED}>Made with care for your wellbeing.</Caption>
+      </Row>
+    </Stack>
+  );
+}
 
-              <FilterChip
-                label="Filter"
-                icon="filter"
-                active={showFilters}
-                onPress={() => {
-                  setShowFilters((current) => !current);
-                  setShowSort(false);
-                }}
-              />
-            </Row>
-          </Box>
+// MAIN PHARMACY HOME SCREEN
 
-          {/* Sorting options */}
+export default function PharmacyHomeScreen({
+  nav,
+}: {
+  nav: BottomTabNavHelper;
+}) {
+  const { width } = useWindowDimensions();
 
-          {showSort && (
-            <Box
-              padding="sm"
-              backgroundColor={bg.surfaceElevated}
-              radius="md"
-              gap="sm"
-              width="100%"
-            >
-              {(["Top Rated", "Nearest"] as const).map((option) => (
-                <Pressable
-                  key={option}
-                  onPress={() => {
-                    setSortBy(option);
-                    setShowSort(false);
-                  }}
-                >
-                  <Row align="center" justify="between">
-                    <Body color={text.primary}>{option}</Body>
+  const isDesktop = width >= 1024;
 
-                    {sortBy === option && (
-                      <Caption color={colors.primary[500]}>Selected</Caption>
-                    )}
-                  </Row>
-                </Pressable>
-              ))}
-            </Box>
-          )}
+  return (
+    <View width="100%" flex={1} backgroundColor={WHITE}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <Stack
+          width="100%"
+          alignSelf="center"
+          paddingX={isDesktop ? "2xl" : "md"}
+          paddingY="md"
+          gap={isDesktop ? "2xl" : "xl"}
+        >
+          <HeroSection isDesktop={isDesktop} nav={nav} />
 
-          {/* Filter options */}
+          <ServiceHighlights isDesktop={isDesktop} />
 
-          {showFilters && (
-            <Box
-              padding="md"
-              backgroundColor={bg.surfaceElevated}
-              radius="md"
-              gap="sm"
-              width="100%"
-            >
-              <Row align="center" justify="between">
-                <Body color={text.primary} weight="bold">
-                  Filters
-                </Body>
+          <CategoriesSection isDesktop={isDesktop} />
 
-                <Pressable onPress={() => setTopRatedOnly(false)}>
-                  <Caption color={colors.primary[500]}>Clear</Caption>
-                </Pressable>
-              </Row>
+          <PrescriptionUploadCard isDesktop={isDesktop} />
 
-              <Pressable onPress={() => setTopRatedOnly((current) => !current)}>
-                <Row align="center" justify="between">
-                  <Body color={text.primary}>4 stars and above</Body>
+          <PromotionsSection isDesktop={isDesktop} />
 
-                  <Checkbox
-                    checked={topRatedOnly}
-                    onChange={setTopRatedOnly}
-                    radius="full"
-                    checkedColor={colors.success[500]}
-                  />
-                </Row>
-              </Pressable>
-            </Box>
-          )}
+          <NewsletterSection isDesktop={isDesktop} />
 
-          {/* Results */}
-
-          <Box paddingTop="md" width="100%">
-            {showMap ? (
-              <Stack gap="sm">
-                <Heading variant="h4" color={text.primary}>
-                  Car Wash Locations
-                </Heading>
-
-                <MiniMap items={filteredWashes} />
-
-                <Caption color={text.secondary}>
-                  Map preview of car wash locations.
-                </Caption>
-              </Stack>
-            ) : (
-              <Stack gap={0}>
-                {filteredWashes.length > 0 ? (
-                  filteredWashes.map((item) => (
-                    <React.Fragment key={item.id}>
-                      <CarWashRow
-                        item={item}
-                        favorite={favorites.includes(item.id)}
-                        onFavorite={() => toggleFavorite(item.id)}
-                        onPress={() => {
-                          setSearch(item.name);
-                          setShowSearch(true);
-                        }}
-                      />
-
-                      <Divider />
-                    </React.Fragment>
-                  ))
-                ) : (
-                  <Box paddingY="2xl" align="center">
-                    <Body color={text.secondary}>
-                      {activeTab === "Favorites"
-                        ? "You haven't saved any favorites yet."
-                        : "No car washes found."}
-                    </Body>
-                  </Box>
-                )}
-              </Stack>
-            )}
-          </Box>
-        </View>
-      </Stack>
+          <Footer isDesktop={isDesktop} />
+        </Stack>
+      </ScrollView>
     </View>
   );
 }

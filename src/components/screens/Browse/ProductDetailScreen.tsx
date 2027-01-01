@@ -1,519 +1,578 @@
 import React, { useState } from "react";
-import { useWindowDimensions } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import { ScrollView, useWindowDimensions } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
 
 import {
-  Screen,
+  View,
   Stack,
   Row,
-  Grid,
   Box,
   Heading,
   Body,
   Caption,
-  Image,
   Pressable,
+  Image,
   Divider,
-  Checkbox,
-  Toast,
-  useTheme,
+  Breadcrumb,
   BottomTabNavHelper,
+  Rating,
 } from "@groooh/react-native-webify";
 
-// --------------------------------------------------
-// TYPES
-// --------------------------------------------------
+const GREEN = "#174D32";
+const DARK = "#173A2B";
+const LIGHT_GREEN = "#EAF5E9";
+const MUTED = "#78877D";
+const BORDER = "#E8EDE9";
+const WHITE = "#FFFFFF";
+const BG = "#F8FAF8";
+const ORANGE = "#F39C36";
 
-// --------------------------------------------------
-// DATA
-// --------------------------------------------------
-
-const toppings = [
-  { id: "guacamole", name: "Guacamole", price: 2.99 },
-  { id: "jalapenos", name: "Jalapeños", price: 3.99 },
-  { id: "beef", name: "Ground Beef", price: 3.99 },
-  { id: "pico", name: "Pico de Gallo", price: 2.99 },
-];
-
-const product = {
-  name: "Tortilla Chips With Toppins",
-  category: "Mexican Appetizer",
-  rating: "5.0",
-  reviews: "120 Reviews",
-  price: 50,
-  description:
-    "Crispy golden tortilla chips served with fresh ingredients and delicious toppings. A perfect snack for sharing with friends and family.",
-  image:
-    "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?w=1000&q=85",
+type Product = {
+  id: number;
+  name: string;
+  category: string;
+  description: string;
+  price: number;
+  oldPrice: number;
+  rating: number;
+  reviews: number;
+  badge: string;
+  stock: string;
+  sku: string;
+  brand: string;
+  images: string[];
+  benefits: string[];
+  specifications: {
+    label: string;
+    value: string;
+  }[];
 };
 
-// --------------------------------------------------
-// ICON
-// --------------------------------------------------
+const product: Product = {
+  id: 1,
+  name: "Vitamin C 1000mg",
+  category: "Vitamins & Supplements",
+  description:
+    "Support your everyday wellness with Vitamin C 1000mg. A convenient daily supplement formulated to support immune health and provide antioxidant protection.",
+  price: 850,
+  oldPrice: 1050,
+  rating: 4.8,
+  reviews: 128,
+  badge: "Best Seller",
+  stock: "In Stock",
+  sku: "VIT-C-1000",
+  brand: "HealthPlus",
+  images: [
+    "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=1000",
+    "https://images.unsplash.com/photo-1550572017-edd951b55104?w=1000",
+    "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=1000",
+  ],
+  benefits: [
+    "Supports immune system health",
+    "Provides antioxidant protection",
+    "Supports collagen production",
+    "Helps maintain everyday wellness",
+  ],
+  specifications: [
+    { label: "Brand", value: "HealthPlus" },
+    { label: "Product Type", value: "Vitamin Supplement" },
+    { label: "Strength", value: "1000mg" },
+    { label: "Quantity", value: "60 Tablets" },
+    { label: "Form", value: "Tablet" },
+    { label: "SKU", value: "VIT-C-1000" },
+  ],
+};
 
-function AppIcon({
-  name,
-  color = "#FFFFFF",
-  size = 22,
+function StarIcon({
+  size = 16,
+  color = ORANGE,
 }: {
-  name: string;
-  color?: string;
   size?: number;
+  color?: string;
 }) {
-  const common = {
-    stroke: color,
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    fill: "none",
-  };
-
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      {name === "back" && <Path d="M15 18l-6-6 6-6" {...common} />}
-
-      {name === "heart" && (
-        <Path
-          d="M20.8 8.8c0 5.1-8.8 10-8.8 10S3.2 13.9 3.2 8.8A4.4 4.4 0 0 1 12 7.1a4.4 4.4 0 0 1 8.8 1.7Z"
-          {...common}
-        />
-      )}
-
-      {name === "plus" && <Path d="M12 5v14M5 12h14" {...common} />}
-
-      {name === "minus" && <Path d="M5 12h14" {...common} />}
-
-      {name === "star" && (
-        <Path
-          d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2l-5-4.9 6.9-1L12 2Z"
-          fill={color}
-          stroke={color}
-          strokeLinejoin="round"
-        />
-      )}
-
-      {name === "bag" && (
-        <>
-          <Path d="M5 8h14l1 13H4L5 8Z" {...common} />
-          <Path d="M9 8V6a3 3 0 0 1 6 0v2" {...common} />
-        </>
-      )}
+      <Path
+        d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14l-5-4.87 6.91-1.01L12 2Z"
+        fill={color}
+        stroke={color}
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+      />
     </Svg>
   );
 }
 
-// --------------------------------------------------
-// HEADER
-// --------------------------------------------------
-
-function ProductHeader({
-  nav,
-  isMobile,
+function HeartIcon({
+  size = 22,
+  filled = false,
 }: {
-  nav?: BottomTabNavHelper;
-  isMobile: boolean;
+  size?: number;
+  filled?: boolean;
 }) {
-  const { colors, text } = useTheme();
-
   return (
-    <Box bg={colors.secondary[500]} paddingX="lg" paddingY="lg" flex={1}>
-      <Row align="center" justify="between">
-        <Pressable onPress={() => nav?.pop()}>
-          <Box
-            width={42}
-            height={42}
-            radius="full"
-            bg="#FFFFFF"
-            align="center"
-            justify="center"
-          >
-            <AppIcon name="back" color={colors.primary[500]} />
-          </Box>
-        </Pressable>
-
-        <Stack align="center" gap="xs">
-          <Heading
-            variant="h2"
-            color={text.primary}
-            size={isMobile ? "lg" : "xl"}
-          >
-            Product Details
-          </Heading>
-
-          <Caption color={text.secondary}>Discover delicious food</Caption>
-        </Stack>
-
-        <Pressable>
-          <Box
-            width={42}
-            height={42}
-            radius="full"
-            bg="#FFFFFF"
-            align="center"
-            justify="center"
-          >
-            <AppIcon name="cart" color={colors.primary[500]} size={22} />
-          </Box>
-        </Pressable>
-      </Row>
-    </Box>
-  );
-}
-
-// --------------------------------------------------
-// PRODUCT IMAGE
-// --------------------------------------------------
-
-function ProductImage({ imageHeight }: { imageHeight: number }) {
-  const { colors } = useTheme();
-
-  return (
-    <Box
-      width="100%"
-      height={imageHeight}
-      radius="2xl"
-      bg={colors.secondary[500]}
-    >
-      <Image
-        source={{ uri: product.image }}
-        width="100%"
-        height="100%"
-        resizeMode="cover"
-        radius="2xl"
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"
+        fill={filled ? "#E5484D" : "none"}
+        stroke={filled ? "#E5484D" : GREEN}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
+    </Svg>
+  );
+}
+
+function CheckIcon({
+  size = 16,
+  color = GREEN,
+}: {
+  size?: number;
+  color?: string;
+}) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="m5 12 4 4L19 6"
+        fill="none"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function TruckIcon({
+  size = 22,
+  color = GREEN,
+}: {
+  size?: number;
+  color?: string;
+}) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M3 6h12v12H3zM15 10h4l3 3v5h-7"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle
+        cx={7.5}
+        cy={18}
+        r={2}
+        fill={WHITE}
+        stroke={color}
+        strokeWidth={1.7}
+      />
+      <Circle
+        cx={18}
+        cy={18}
+        r={2}
+        fill={WHITE}
+        stroke={color}
+        strokeWidth={1.7}
+      />
+    </Svg>
+  );
+}
+
+function ShieldIcon({
+  size = 22,
+  color = GREEN,
+}: {
+  size?: number;
+  color?: string;
+}) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="m9 12 2 2 4-4"
+        fill="none"
+        stroke={color}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function ProductBadge({ label }: { label: string }) {
+  return (
+    <Box backgroundColor={LIGHT_GREEN} radius="sm" padding={2}>
+      <Caption color={GREEN} weight="semibold">
+        {label}
+      </Caption>
     </Box>
   );
 }
 
-// --------------------------------------------------
-// RATING
-// --------------------------------------------------
-
-function ProductRating() {
-  const { colors, text } = useTheme();
-
+function SectionTitle({ title }: { title: string }) {
   return (
-    <Row align="center" gap="xs">
-      <AppIcon name="star" color={colors.warning[500] || "#F4B942"} size={17} />
+    <Heading variant="h3" color={DARK}>
+      {title}
+    </Heading>
+  );
+}
 
-      <Body color={text.primary} weight="bold" size="sm">
-        {product.rating}
+function TextStrike({ children }: { children: React.ReactNode }) {
+  return (
+    <View>
+      <Body color={MUTED} style={{ textDecorationLine: "line-through" }}>
+        {children}
       </Body>
-
-      <Caption color={text.secondary}>({product.reviews})</Caption>
-    </Row>
+    </View>
   );
 }
 
-// --------------------------------------------------
-// QUANTITY
-// --------------------------------------------------
+type ProductDetailPageProps = {
+  showToast?: (message: string) => void;
+  nav: BottomTabNavHelper;
+};
 
-function QuantitySelector({
-  quantity,
-  onChange,
-}: {
-  quantity: number;
-  onChange: (value: number) => void;
-}) {
-  const { colors, text } = useTheme();
+export default function ProductDetailPage({
+  showToast,
+  nav,
+}: ProductDetailPageProps) {
+  const { width } = useWindowDimensions();
 
-  return (
-    <Row align="center" gap="lg" padding="xs">
-      <Pressable onPress={() => onChange(Math.max(1, quantity - 1))}>
-        <Box
-          width={36}
-          height={36}
-          radius="full"
-          bg="#FFFFFF"
-          align="center"
-          justify="center"
-        >
-          <AppIcon name="minus" color={colors.primary[500]} size={17} />
-        </Box>
-      </Pressable>
+  const isDesktop = width >= 1024;
+  const isTablet = width >= 700;
 
-      <Heading variant="h3" color={text.primary}>
-        {quantity}
-      </Heading>
+  const pagePadding = isDesktop || isTablet ? "xl" : "md";
 
-      <Pressable onPress={() => onChange(quantity + 1)}>
-        <Box
-          width={36}
-          height={36}
-          radius="full"
-          bg={colors.primary[500]}
-          align="center"
-          justify="center"
-        >
-          <AppIcon name="plus" color="#FFFFFF" size={17} />
-        </Box>
-      </Pressable>
-    </Row>
+  const [selectedImage, setSelectedImage] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [isFavorite, setIsFavorite] = useState(false);
+
+  const discount = Math.round(
+    ((product.oldPrice - product.price) / product.oldPrice) * 100,
   );
-}
 
-// --------------------------------------------------
-// TOPPING ITEM - WEBIFY CHECKBOX
-// --------------------------------------------------
+  const handleAddToCart = () => {
+    showToast?.(`${product.name} added to cart (${quantity})`);
+  };
 
-function ToppingRow({
-  item,
-  selected,
-  onToggle,
-}: {
-  item: (typeof toppings)[number];
-  selected: boolean;
-  onToggle: (checked: boolean) => void;
-}) {
-  const { text, border } = useTheme();
+  const ProductGallery = () => (
+    <Stack width="100%" gap="md">
+      <Box
+        width="100%"
+        radius="md"
+        backgroundColor="#F3F7F3"
+        position="relative"
+      >
+        <Image
+          source={{ uri: product.images[selectedImage] }}
+          width="100%"
+          height={isDesktop ? 440 : isTablet ? 380 : 320}
+          resizeMode="cover"
+        />
 
-  return (
-    <Box
-      width="100%"
-      padding="md"
-      radius="lg"
-      bg={selected ? "#FFF8F2" : "#FFFFFF"}
-    >
-      <Row align="center" justify="between" gap="sm">
-        <Box flex={1}>
-          <Checkbox label={item.name} checked={selected} onChange={onToggle} />
+        <Box position="absolute" top={12} left={12}>
+          <ProductBadge label={product.badge} />
         </Box>
+      </Box>
 
-        <Body color="#E6532A" weight="bold" size="sm">
-          +${item.price.toFixed(2)}
-        </Body>
+      <Row width="100%" gap="sm">
+        {product.images.map((image, index) => (
+          <Pressable
+            key={image}
+            width="32%"
+            radius="md"
+            backgroundColor={WHITE}
+            onPress={() => setSelectedImage(index)}
+          >
+            <Box width="100%" radius="md">
+              <Image
+                source={{ uri: image }}
+                width="100%"
+                height={isDesktop ? 110 : 90}
+                resizeMode="cover"
+              />
+            </Box>
+          </Pressable>
+        ))}
       </Row>
-    </Box>
+    </Stack>
   );
-}
 
-// --------------------------------------------------
-// PRODUCT INFORMATION
-// --------------------------------------------------
-
-function ProductInformation({
-  quantity,
-  setQuantity,
-  selectedToppings,
-  toggleTopping,
-  onAddToCart,
-}: {
-  quantity: number;
-  setQuantity: (value: number) => void;
-  selectedToppings: string[];
-  toggleTopping: (id: string, checked: boolean) => void;
-  onAddToCart: () => void;
-}) {
-  const { colors, text ,bg} = useTheme();
-
-  const toppingsPrice = toppings
-    .filter((item) => selectedToppings.includes(item.id))
-    .reduce((total, item) => total + item.price, 0);
-
-  const totalPrice = (product.price + toppingsPrice) * quantity;
-
-  return (
-    <Stack gap="lg" bg={bg.surface}>
-      {/* Category and rating */}
-
+  const ProductInformation = () => (
+    <Stack width="100%" gap="lg">
       <Stack gap="sm">
-        <Caption color={colors.primary[500]} weight="bold">
-          {product.category.toUpperCase()}
-        </Caption>
+        <Caption color={MUTED}>{product.category}</Caption>
 
-        <Heading variant="h1" color={text.primary} size="2xl">
+        <Heading variant="h2" color={DARK}>
           {product.name}
         </Heading>
 
-        <ProductRating />
+        <Rating
+          value={product.rating}
+          count={product.reviews}
+          max={5}
+          color={ORANGE}
+        />
       </Stack>
 
-      <Divider />
+      <Divider color={BORDER} />
 
-      {/* Description */}
+      <Stack gap="sm">
+        <Row align="center" gap="sm">
+          <Heading variant="h2" color={GREEN}>
+            Rs. {product.price.toLocaleString()}
+          </Heading>
 
-      <Stack gap="xs">
-        <Heading variant="h3" color={text.primary}>
-          Description
-        </Heading>
+          <TextStrike>Rs. {product.oldPrice.toLocaleString()}</TextStrike>
 
-        <Body color={text.secondary} size="sm">
-          {product.description}
+          <ProductBadge label={`${discount}% OFF`} />
+        </Row>
+
+        <Row align="center" gap="xs">
+          <Box width={8} height={8} radius="full" backgroundColor={GREEN} />
+
+          <Body color={GREEN} weight="semibold">
+            {product.stock}
+          </Body>
+        </Row>
+
+        <Caption color={MUTED}>SKU: {product.sku}</Caption>
+      </Stack>
+
+      <Body color={MUTED}>{product.description}</Body>
+
+      <Divider color={BORDER} />
+
+      <Stack gap="md">
+        <Body color={DARK} weight="semibold">
+          Quantity
+        </Body>
+
+        <Row align="center" gap="md">
+          <Row align="center" gap="none" radius="md">
+            <Pressable
+              padding="sm"
+              onPress={() => setQuantity((current) => Math.max(1, current - 1))}
+            >
+              <Body color={DARK} weight="semibold">
+                −
+              </Body>
+            </Pressable>
+
+            <Box align="center">
+              <Body color={DARK} weight="semibold">
+                {quantity}
+              </Body>
+            </Box>
+
+            <Pressable
+              padding="sm"
+              onPress={() => setQuantity((current) => current + 1)}
+            >
+              <Body color={DARK} weight="semibold">
+                +
+              </Body>
+            </Pressable>
+          </Row>
+
+          <Box flex={1}>
+            <Pressable
+              backgroundColor={GREEN}
+              radius="md"
+              padding="md"
+              align="center"
+              onPress={handleAddToCart}
+            >
+              <Body color={WHITE} weight="semibold">
+                Add to Cart
+              </Body>
+            </Pressable>
+          </Box>
+
+          <Pressable
+            radius="md"
+            padding="md"
+            align="center"
+            justify="center"
+            onPress={() => setIsFavorite((current) => !current)}
+          >
+            <HeartIcon size={22} filled={isFavorite} />
+          </Pressable>
+        </Row>
+
+        <Body color={MUTED}>
+          Subtotal: Rs. {(product.price * quantity).toLocaleString()}
         </Body>
       </Stack>
 
-      <Divider />
+      <Divider color={BORDER} />
 
-      {/* Toppings */}
+      <Stack gap="md">
+        <Row align="center" gap="sm">
+          <TruckIcon />
 
-      <Stack gap="sm">
-        <Row align="center" justify="between">
-          <Heading variant="h3" color={text.primary}>
-            Choose Your Toppings
-          </Heading>
-
-          <Caption color={text.secondary}>Optional</Caption>
+          <Stack flex={1} gap="2xs">
+            <Body color={DARK} weight="semibold">
+              Fast Delivery
+            </Body>
+            <Caption color={MUTED}>Delivered to your doorstep</Caption>
+          </Stack>
         </Row>
 
-        <Stack gap="sm">
-          {toppings.map((item) => (
-            <ToppingRow
-              key={item.id}
-              item={item}
-              selected={selectedToppings.includes(item.id)}
-              onToggle={(checked) => toggleTopping(item.id, checked)}
-            />
-          ))}
-        </Stack>
-      </Stack>
+        <Row align="center" gap="sm">
+          <ShieldIcon />
 
-      <Divider />
-
-      {/* Quantity and total */}
-
-      <Row align="center" justify="between" wrap gap="md">
-        <Stack gap="xs">
-          <Caption color={text.secondary}>Quantity</Caption>
-
-          <QuantitySelector quantity={quantity} onChange={setQuantity} />
-        </Stack>
-
-        <Stack align="end" gap="xs">
-          <Caption color={text.secondary}>Total Price</Caption>
-
-          <Heading variant="h1" color={colors.primary[500]}>
-            ${totalPrice.toFixed(2)}
-          </Heading>
-        </Stack>
-      </Row>
-
-      {/* Add to cart */}
-
-      <Pressable onPress={onAddToCart}>
-        <Box
-          width="100%"
-          bg={colors.primary[500]}
-          radius="full"
-          padding="md"
-          align="center"
-          justify="center"
-        >
-          <Row align="center" justify="center" gap="sm">
-            <AppIcon name="bag" size={21} />
-
-            <Body color="#FFFFFF" weight="bold">
-              Add to Cart
+          <Stack flex={1} gap="2xs">
+            <Body color={DARK} weight="semibold">
+              Quality Assured
             </Body>
-          </Row>
-        </Box>
-      </Pressable>
+            <Caption color={MUTED}>
+              Genuine and quality-checked products
+            </Caption>
+          </Stack>
+        </Row>
+      </Stack>
     </Stack>
   );
-}
-
-// --------------------------------------------------
-// MAIN SCREEN
-// --------------------------------------------------
-
-export default function SnackDetailScreen({
-  nav,
-}: {
-  nav?: BottomTabNavHelper;
-}) {
-  const { width } = useWindowDimensions();
-  const { bg, colors } = useTheme();
-
-  const [quantity, setQuantity] = useState(1);
-
-  const [selectedToppings, setSelectedToppings] = useState<string[]>([
-    "guacamole",
-  ]);
-
-  // Toast state
-  const [showToast, setShowToast] = useState(false);
-  const [toastMessage, setToastMessage] = useState("");
-
-  const isMobile = width < 768;
-  const isDesktop = width >= 1024;
-  const isLargeScreen = width >= 1440;
-
-  const imageHeight = isMobile
-    ? 280
-    : isLargeScreen
-      ? 560
-      : isDesktop
-        ? 480
-        : 380;
-
-  const toggleTopping = (id: string, checked: boolean) => {
-    setSelectedToppings((current) =>
-      checked ? [...current, id] : current.filter((item) => item !== id),
-    );
-  };
-
-  // --------------------------------------------------
-  // ADD TO CART - TEST FUNCTIONALITY
-  // --------------------------------------------------
-
-  const handleAddToCart = () => {
-    const selectedItems = toppings
-      .filter((item) => selectedToppings.includes(item.id))
-      .map((item) => item.name);
-
-    const toppingsText = selectedItems.length
-      ? selectedItems.join(", ")
-      : "No extra toppings";
-
-    setToastMessage(
-      `${product.name} × ${quantity} added to cart! Toppings: ${toppingsText}`,
-    );
-
-    setShowToast(true);
-  };
 
   return (
-    <Screen backgroundColor={bg.canvas} scrollable>
-      <Stack gap="lg">
-        <ProductHeader nav={nav} isMobile={isMobile} />
+    <View flex={1} backgroundColor={BG} radius="lg" marginTop={20} >
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          flexGrow: 1,
+        }}
+      >
+        <Stack width="100%" alignSelf="center" padding={pagePadding} gap="xl">
+          {/* Breadcrumb */}
+          <Breadcrumb
+            items={[
+              {
+                id: "home",
+                label: "Home",
+                onPress: () => nav.push("Home"),
+              },
+              {
+                id: "products",
+                label: "All Products",
+                onPress: () => nav.push("Search"),
+              },
+              {
+                id: "product",
+                label: product.name,
+                current: true,
+              },
+            ]}
+            separator="/"
+          />
 
-        <Box padding={isMobile ? "md" : "xl"} align="center">
-          <Box>
-            <Grid columns={isDesktop ? 2 : 1} gap={"lg"}>
-              {/* IMAGE COLUMN */}
-
-              <Stack gap="md">
-                <ProductImage imageHeight={imageHeight} />
+          {/* Product Overview */}
+          {isDesktop ? (
+            <Row width="100%" gap="2xl" align="start">
+              <Stack width="50%" gap="md">
+                <ProductGallery />
               </Stack>
 
-              {/* DETAILS COLUMN */}
+              <Stack width="50%" gap="lg">
+                <ProductInformation />
+              </Stack>
+            </Row>
+          ) : (
+            <Stack width="100%" gap="lg">
+              <Stack width="100%" gap="md">
+                <ProductGallery />
+              </Stack>
 
-              <Box bg={colors.primary[100]} radius="2xl" padding="lg">
-                <ProductInformation
-                  quantity={quantity}
-                  setQuantity={setQuantity}
-                  selectedToppings={selectedToppings}
-                  toggleTopping={toggleTopping}
-                  onAddToCart={handleAddToCart}
-                />
-              </Box>
-            </Grid>
-          </Box>
-        </Box>
-      </Stack>
+              <Stack width="100%" gap="lg">
+                <ProductInformation />
+              </Stack>
+            </Stack>
+          )}
 
-      {/* SUCCESS TOAST */}
+          {/* Product Benefits */}
+          <Divider color={BORDER} />
 
-      {showToast && (
-        <Toast
-          message={toastMessage}
-          variant="success"
-          position="bottom"
-          duration={3000}
-          onClose={() => setShowToast(false)}
-          backgroundColor={colors.primary[500]}
-        />
-      )}
-    </Screen>
+          <Stack width="100%" gap="md">
+            <SectionTitle title="Product Benefits" />
+
+            <Stack gap="md">
+              {product.benefits.map((benefit, index) => (
+                <Row key={index} align="center" gap="sm">
+                  <CheckIcon />
+
+                  <Body color={DARK}>{benefit}</Body>
+                </Row>
+              ))}
+            </Stack>
+          </Stack>
+
+          {/* Product Specifications */}
+          <Divider color={BORDER} />
+
+          <Stack width="100%" gap="md">
+            <SectionTitle title="Product Specifications" />
+
+            <Stack width="100%" backgroundColor={WHITE} radius="md" gap="none">
+              {product.specifications.map((specification, index) => (
+                <React.Fragment key={specification.label}>
+                  <Row width="100%" padding="md" align="center" gap="md">
+                    <Box width="40%">
+                      <Body color={MUTED}>{specification.label}</Body>
+                    </Box>
+
+                    <Box flex={1}>
+                      <Body color={DARK} weight="semibold">
+                        {specification.value}
+                      </Body>
+                    </Box>
+                  </Row>
+
+                  {index !== product.specifications.length - 1 && (
+                    <Divider color={BORDER} />
+                  )}
+                </React.Fragment>
+              ))}
+            </Stack>
+          </Stack>
+
+          {/* Important Information */}
+          <Divider color={BORDER} />
+
+          <Stack
+            width="100%"
+            backgroundColor={LIGHT_GREEN}
+            radius="md"
+            padding="lg"
+            gap="sm"
+          >
+            <Heading variant="h3" color={DARK}>
+              Important Information
+            </Heading>
+
+            <Body color={DARK}>
+              Please read the product packaging and instructions carefully
+              before use. Consult your healthcare professional if you have
+              questions about whether this supplement is suitable for you.
+            </Body>
+
+            <Caption color={MUTED}>
+              Store in a cool, dry place and keep out of reach of children.
+            </Caption>
+          </Stack>
+        </Stack>
+      </ScrollView>
+    </View>
   );
 }

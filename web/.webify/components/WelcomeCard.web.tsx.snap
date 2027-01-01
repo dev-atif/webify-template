@@ -17,7 +17,7 @@ export const WelcomeCard = ({ onGetStarted }: WelcomeCardProps) => {
       <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "16px"
     }}>
         <div style={{

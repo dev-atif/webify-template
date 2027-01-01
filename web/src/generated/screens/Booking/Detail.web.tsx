@@ -40,7 +40,7 @@ export default function BookingDetailsScreen({ nav, }: {
       <div width="100%" style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "0px",
         alignItems: "center",
         flex: 1,
@@ -49,7 +49,7 @@ export default function BookingDetailsScreen({ nav, }: {
         <div width="100%" style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "0px",
         flex: 1,
         width: "100%"
@@ -62,7 +62,7 @@ export default function BookingDetailsScreen({ nav, }: {
             <div width="100%" style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         paddingLeft: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "xl" : "md"),
         paddingRight: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "xl" : "md"),
         paddingTop: "16px",
@@ -83,7 +83,7 @@ export default function BookingDetailsScreen({ nav, }: {
         alignItems: "stretch",
         padding: "4px",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -100,7 +100,7 @@ export default function BookingDetailsScreen({ nav, }: {
         alignItems: "center",
         padding: "4px",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -134,7 +134,7 @@ export default function BookingDetailsScreen({ nav, }: {
                 <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "4px",
         flex: 1
     }}>
@@ -154,7 +154,7 @@ export default function BookingDetailsScreen({ nav, }: {
                     <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         paddingLeft: "8px",
         paddingRight: "8px",
         paddingTop: "2px",
@@ -187,7 +187,7 @@ export default function BookingDetailsScreen({ nav, }: {
         alignItems: "center",
         padding: "0",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "#F0F6F8",
@@ -209,7 +209,7 @@ export default function BookingDetailsScreen({ nav, }: {
               <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "8px"
     }}>
                 <div style={{
@@ -229,7 +229,7 @@ export default function BookingDetailsScreen({ nav, }: {
         alignItems: "stretch",
         padding: "4px",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -273,7 +273,7 @@ export default function BookingDetailsScreen({ nav, }: {
                 <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "8px",
         flex: 1
     }}>
@@ -319,7 +319,7 @@ export default function BookingDetailsScreen({ nav, }: {
         alignItems: "center",
         padding: "0",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "#E8ECE9",
@@ -342,7 +342,7 @@ export default function BookingDetailsScreen({ nav, }: {
               <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "8px"
     }}>
                 <span style={{
@@ -372,7 +372,7 @@ export default function BookingDetailsScreen({ nav, }: {
               <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "8px"
     }}>
                 <span style={{
@@ -402,7 +402,7 @@ export default function BookingDetailsScreen({ nav, }: {
               <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "8px"
     }}>
                 <span style={{
@@ -434,7 +434,7 @@ export default function BookingDetailsScreen({ nav, }: {
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         paddingLeft: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "xl" : "md"),
         paddingRight: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "xl" : "md"),
         paddingTop: "8px",

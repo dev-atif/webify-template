@@ -35,21 +35,23 @@ function __WebifyTabs(__props: any) {
 }
 function __WebifyGrid(__props: any) {
   const { columns = 2, style, children } = __props;
-  const [__w, __setW] = React.useState(() => typeof window !== "undefined" ? window.innerWidth : 1024);
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onResize = () => __setW(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  const __cols = typeof columns === "number"
-    ? Math.max(1, columns)
-    : (__w >= 1280 && columns.xl !== undefined ? Math.max(1, columns.xl)
-      : __w >= 1024 && columns.lg !== undefined ? Math.max(1, columns.lg)
-      : __w >= 768 && columns.md !== undefined ? Math.max(1, columns.md)
-      : __w >= 640 && columns.sm !== undefined ? Math.max(1, columns.sm)
-      : Math.max(1, columns.base ?? columns.sm ?? columns.md ?? columns.lg ?? columns.xl ?? 2));
-  return <div style={{ ...style, display: "grid", gridTemplateColumns: "repeat(" + __cols + ", minmax(0, 1fr))" }}>{children}</div>;
+  if (typeof columns === "number" || typeof columns !== "object" || columns === null) {
+    const __n = Math.max(1, Number(columns) || 2);
+    return <div style={{ ...style, display: "grid", gridTemplateColumns: "repeat(" + __n + ", minmax(0, 1fr))" }}>{children}</div>;
+  }
+  const __bps: Array<[string, number]> = [["base", 0], ["sm", 640], ["md", 768], ["lg", 1024], ["xl", 1280]];
+  const __sig = __bps.filter(([k]) => columns[k] !== undefined).map(([k]) => k + "-" + Math.max(1, Number(columns[k]) || 1)).join("_") || "default";
+  const __cls = "wfy-grid-" + __sig;
+  const __css = __bps.filter(([k]) => columns[k] !== undefined).map(([k, min]) => {
+    const __decl = "grid-template-columns: repeat(" + Math.max(1, Number(columns[k]) || 1) + ", minmax(0, 1fr));";
+    return min === 0 ? "." + __cls + " { " + __decl + " }" : "@media (min-width: " + min + "px) { ." + __cls + " { " + __decl + " } }";
+  }).join("\n");
+  return (
+    <>
+      <style data-webify-css={__cls} dangerouslySetInnerHTML={{ __html: __css }} />
+      <div className={__cls} style={{ ...style, display: "grid" }}>{children}</div>
+    </>
+  );
 }
 type BottomTabNavHelper = { push: (route: string, params?: Record<string, any>) => void; pop: () => void; popToTop: () => void; reset: (route: string, params?: Record<string, any>) => void; switchTab: (tabId: string) => void; canGoBack: boolean; currentRoute: string; params?: Record<string, any>; stackDepth: number };
 import { useTheme } from "../../../theme.web";
@@ -171,7 +173,7 @@ export default function OrderScreen({ nav }: {
         <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "2px",
         flex: 1
     }}>
@@ -221,14 +223,14 @@ export default function OrderScreen({ nav }: {
       <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         marginLeft: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? 116 : isSmallScreen ? 76 : 92)
     }}>
         <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
       </div>
     </button>);
@@ -242,7 +244,7 @@ export default function OrderScreen({ nav }: {
       <div width="100%" style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "0px",
         alignItems: "center",
         width: "100%"
@@ -250,7 +252,7 @@ export default function OrderScreen({ nav }: {
         <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         paddingLeft: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "xl" : "md"),
         paddingRight: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "xl" : "md"),
         paddingTop: "16px",
@@ -261,7 +263,7 @@ export default function OrderScreen({ nav }: {
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         paddingTop: "16px",
         paddingBottom: "16px"
     }}>
@@ -283,7 +285,7 @@ export default function OrderScreen({ nav }: {
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         marginTop: "20px"
     }}>
             <__WebifyGrid columns={{ base: 1, sm: 1, md: 2 }} style={{
@@ -294,7 +296,7 @@ export default function OrderScreen({ nav }: {
               {bookings.length > 0 ? (bookings.map((item) => renderBooking(item, nav))) : (<div style={{
             display: "flex",
             flexDirection: "column",
-            minWidth: 0,
+            minWidth: "0px",
             padding: "48px",
             alignItems: "center"
         }}>

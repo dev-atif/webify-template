@@ -12,14 +12,14 @@ import {
 } from "@groooh/react-native-webify";
 
 import HomeScreen from "./screens/Browse/HomeScreen";
-import OrdersScreen from "./screens/OrderScreen";
+
 import SearchScreen from "./screens/Browse/FindWashScreen";
 import CarWashDetails from "./screens/Browse/PlaceDetails";
 import ChoosePackageScreen from "./screens/Browse/ChosePackage";
 import ScheduleScreen from "./screens/Browse/ScheduleScreen";
 import ReviewBookingScreen from "./screens/Browse/ConfirmBooking";
 import PaymentMethodScreen from "./screens/Browse/ConfirmPayment";
-import ProfileScreen from "./screens/ProfileScreen";
+
 import BookingsScreen from "./screens/Booking/Booking";
 import BookingDetailsScreen from "./screens/Booking/Detail";
 import FavoritesScreen from "./screens/Favourite/Favouites";
@@ -28,11 +28,13 @@ import AccountScreen from "./screens/Account/Account";
 import SettingsScreen from "./screens/Account/SettingScreen";
 import BrowseScreen from "./screens/Browse/SearchScreen";
 import { useWindowDimensions } from "react-native";
+import AllProductsPage from "./screens/Browse/SearchScreen";
+import ProductDetailPage from "./screens/Browse/ProductDetailScreen";
 
 export const AppTabs: React.FC = () => {
   const { bg, text, border, colors } = useTheme();
- const { width } = useWindowDimensions();
- const isDesktop = width >= 768;
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 768;
   const [activeTabId, setActiveTabId] = useState("home");
 
   const [toastVisible, setToastVisible] = useState(false);
@@ -72,12 +74,14 @@ export const AppTabs: React.FC = () => {
         </Svg>
       ),
       routes: {
-        Home: (nav: BottomTabNavHelper) => <HomeScreen  nav={nav}/>,
-        Search: (nav: BottomTabNavHelper) => <BrowseScreen nav={nav} />,
+        Home: (nav: BottomTabNavHelper) => <HomeScreen nav={nav} />,
+        Search: (nav: BottomTabNavHelper) => (
+          <AllProductsPage nav={nav} showToast={showToast} />
+        ),
 
-        findwash: (nav: BottomTabNavHelper) => <SearchScreen nav={nav} />,
+        productDetail: (nav: BottomTabNavHelper) => <ProductDetailPage nav={nav} />,
 
-        placeDetails: (nav: BottomTabNavHelper) => <CarWashDetails nav={nav} />,
+        // placeDetails: (nav: BottomTabNavHelper) => <CarWashDetails nav={nav} />,
 
         PackageScreen: (nav: BottomTabNavHelper) => (
           <ChoosePackageScreen nav={nav} />

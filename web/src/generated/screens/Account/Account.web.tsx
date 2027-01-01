@@ -12,21 +12,23 @@ function useWindowDimensions() {
 }
 function __WebifyGrid(__props: any) {
   const { columns = 2, style, children } = __props;
-  const [__w, __setW] = React.useState(() => typeof window !== "undefined" ? window.innerWidth : 1024);
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onResize = () => __setW(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  const __cols = typeof columns === "number"
-    ? Math.max(1, columns)
-    : (__w >= 1280 && columns.xl !== undefined ? Math.max(1, columns.xl)
-      : __w >= 1024 && columns.lg !== undefined ? Math.max(1, columns.lg)
-      : __w >= 768 && columns.md !== undefined ? Math.max(1, columns.md)
-      : __w >= 640 && columns.sm !== undefined ? Math.max(1, columns.sm)
-      : Math.max(1, columns.base ?? columns.sm ?? columns.md ?? columns.lg ?? columns.xl ?? 2));
-  return <div style={{ ...style, display: "grid", gridTemplateColumns: "repeat(" + __cols + ", minmax(0, 1fr))" }}>{children}</div>;
+  if (typeof columns === "number" || typeof columns !== "object" || columns === null) {
+    const __n = Math.max(1, Number(columns) || 2);
+    return <div style={{ ...style, display: "grid", gridTemplateColumns: "repeat(" + __n + ", minmax(0, 1fr))" }}>{children}</div>;
+  }
+  const __bps: Array<[string, number]> = [["base", 0], ["sm", 640], ["md", 768], ["lg", 1024], ["xl", 1280]];
+  const __sig = __bps.filter(([k]) => columns[k] !== undefined).map(([k]) => k + "-" + Math.max(1, Number(columns[k]) || 1)).join("_") || "default";
+  const __cls = "wfy-grid-" + __sig;
+  const __css = __bps.filter(([k]) => columns[k] !== undefined).map(([k, min]) => {
+    const __decl = "grid-template-columns: repeat(" + Math.max(1, Number(columns[k]) || 1) + ", minmax(0, 1fr));";
+    return min === 0 ? "." + __cls + " { " + __decl + " }" : "@media (min-width: " + min + "px) { ." + __cls + " { " + __decl + " } }";
+  }).join("\n");
+  return (
+    <>
+      <style data-webify-css={__cls} dangerouslySetInnerHTML={{ __html: __css }} />
+      <div className={__cls} style={{ ...style, display: "grid" }}>{children}</div>
+    </>
+  );
 }
 type BottomTabNavHelper = { push: (route: string, params?: Record<string, any>) => void; pop: () => void; popToTop: () => void; reset: (route: string, params?: Record<string, any>) => void; switchTab: (tabId: string) => void; canGoBack: boolean; currentRoute: string; params?: Record<string, any>; stackDepth: number };
 import { useTheme } from "../../theme.web";
@@ -108,13 +110,7 @@ function ProfileAvatar({ size }: {
     size: number;
 }) {
     const { bg, colors } = useTheme();
-    return (<div style={{
-        position: "relative",
-        display: "inline-flex",
-        width: "56px",
-        height: "56px"
-    }}>
-      <figure style={{
+    return (<figure style={{
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
@@ -134,36 +130,7 @@ function ProfileAvatar({ size }: {
         objectFit: "cover",
         display: "block"
     }}/>
-    </figure>
-      <label aria-label="Upload photo" style={{
-        position: "absolute",
-        bottom: "-1px",
-        right: "-1px",
-        width: "24px",
-        height: "24px",
-        borderRadius: "12px",
-        backgroundColor: "#0b4b89",
-        border: "2px solid #ffffff",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        cursor: "pointer",
-        padding: "0",
-        margin: "0",
-        boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
-        zIndex: "3",
-        boxSizing: "border-box",
-        overflow: "hidden"
-    }} onClick={e => {
-    }}>
-      <input type="file" accept="image/*" style={{ display: "none" }} onChange={e => {
-    }}/>
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="#ffffff" style={{ display: "block", margin: "auto" }}>
-        <path d="M12 9a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0 5.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
-        <path d="M9 3.5l-1.5 2H4a2.5 2.5 0 0 0-2.5 2.5v10A2.5 2.5 0 0 0 4 20.5h16a2.5 2.5 0 0 0 2.5-2.5v-10A2.5 2.5 0 0 0 20 5.5h-3.5L15 3.5H9zm-5 4h3.9l1.5-2h5.2l1.5 2H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/>
-      </svg>
-    </label>
-    </div>);
+    </figure>);
 }
 function AddButton({ onPress }: {
     onPress?: () => void;
@@ -186,7 +153,7 @@ function AddButton({ onPress }: {
       <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         borderRadius: "9999px",
         alignItems: "center",
         justifyContent: "center",
@@ -245,7 +212,7 @@ function AddNewRow({ label, onPress, }: {
         alignItems: "stretch",
         padding: "0",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -283,7 +250,7 @@ function ProfileHeader({ onEditProfile, nav, }: Pick<AccountScreenProps, "onEdit
       <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "8px",
         alignItems: "center"
     }}>
@@ -300,7 +267,7 @@ function ProfileHeader({ onEditProfile, nav, }: Pick<AccountScreenProps, "onEdit
         alignItems: "stretch",
         padding: "0",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -311,7 +278,7 @@ function ProfileHeader({ onEditProfile, nav, }: Pick<AccountScreenProps, "onEdit
             <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         borderRadius: "9999px",
         alignItems: "center",
         justifyContent: "center",
@@ -333,7 +300,7 @@ function ProfileHeader({ onEditProfile, nav, }: Pick<AccountScreenProps, "onEdit
         alignItems: "stretch",
         padding: "0",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -344,7 +311,7 @@ function ProfileHeader({ onEditProfile, nav, }: Pick<AccountScreenProps, "onEdit
             <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         borderRadius: "9999px",
         alignItems: "center",
         justifyContent: "center",
@@ -360,7 +327,7 @@ function ProfileHeader({ onEditProfile, nav, }: Pick<AccountScreenProps, "onEdit
         <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "0px",
         alignItems: "center"
     }}>
@@ -401,7 +368,7 @@ function DesktopProfileBanner({ onEditProfile, nav, onMore, }: Pick<AccountScree
         <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "4px",
         flex: 1
     }}>
@@ -443,7 +410,7 @@ function DesktopProfileBanner({ onEditProfile, nav, onMore, }: Pick<AccountScree
         alignItems: "stretch",
         padding: "0",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -454,7 +421,7 @@ function DesktopProfileBanner({ onEditProfile, nav, onMore, }: Pick<AccountScree
             <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         borderRadius: "8px",
         alignItems: "center",
         justifyContent: "center",
@@ -490,7 +457,7 @@ function AddressSection({ onEditAddress, onAddAddress, }: Pick<AccountScreenProp
         alignItems: "stretch",
         padding: "0",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -507,7 +474,7 @@ function AddressSection({ onEditAddress, onAddAddress, }: Pick<AccountScreenProp
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "0px",
         flex: 1
     }}>
@@ -533,9 +500,9 @@ function AddressSection({ onEditAddress, onAddAddress, }: Pick<AccountScreenProp
 
       <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
 
       <AddNewRow label="Add new address" onPress={onAddAddress}/>
@@ -573,7 +540,7 @@ function PaymentCardsSection({ onEditCard, onAddCard, }: Pick<AccountScreenProps
             alignItems: "stretch",
             padding: "0",
             boxSizing: "border-box",
-            minWidth: 0,
+            minWidth: "0px",
             cursor: "pointer",
             border: "none",
             backgroundColor: "transparent",
@@ -590,7 +557,7 @@ function PaymentCardsSection({ onEditCard, onAddCard, }: Pick<AccountScreenProps
               <div style={{
             display: "flex",
             flexDirection: "column",
-            minWidth: 0,
+            minWidth: "0px",
             borderRadius: "8px",
             alignItems: "center",
             justifyContent: "center",
@@ -604,7 +571,7 @@ function PaymentCardsSection({ onEditCard, onAddCard, }: Pick<AccountScreenProps
               <div style={{
             display: "flex",
             flexDirection: "column",
-            minWidth: 0,
+            minWidth: "0px",
             gap: "0px",
             flex: 1
         }}>
@@ -628,17 +595,17 @@ function PaymentCardsSection({ onEditCard, onAddCard, }: Pick<AccountScreenProps
 
           {index !== cards.length - 1 && <hr style={{
             border: "none",
-            borderTop: "1px solid #EAE5DF",
             margin: "8px 0",
-            width: "100%"
+            width: "100%",
+            borderTop: "1px solid #EAE5DF"
         }}/>}
         </React.Fragment>))}
 
       <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
 
       <AddNewRow label="Add new card" onPress={onAddCard}/>
@@ -658,7 +625,7 @@ function AccountActionsCard({ onEditProfile, onSettings, }: Pick<AccountScreenPr
       <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "0px"
     }}>
         <SectionHeading>Account preferences</SectionHeading>
@@ -673,9 +640,9 @@ function AccountActionsCard({ onEditProfile, onSettings, }: Pick<AccountScreenPr
 
       <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
 
       <button onClick={onEditProfile} style={{
@@ -684,7 +651,7 @@ function AccountActionsCard({ onEditProfile, onSettings, }: Pick<AccountScreenPr
         alignItems: "stretch",
         padding: "0",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -701,7 +668,7 @@ function AccountActionsCard({ onEditProfile, onSettings, }: Pick<AccountScreenPr
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         borderRadius: "8px",
         alignItems: "center",
         justifyContent: "center",
@@ -715,7 +682,7 @@ function AccountActionsCard({ onEditProfile, onSettings, }: Pick<AccountScreenPr
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "0px",
         flex: 1
     }}>
@@ -741,9 +708,9 @@ function AccountActionsCard({ onEditProfile, onSettings, }: Pick<AccountScreenPr
 
       <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
 
       <button onClick={onSettings} style={{
@@ -752,7 +719,7 @@ function AccountActionsCard({ onEditProfile, onSettings, }: Pick<AccountScreenPr
         alignItems: "stretch",
         padding: "0",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -769,7 +736,7 @@ function AccountActionsCard({ onEditProfile, onSettings, }: Pick<AccountScreenPr
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         borderRadius: "8px",
         alignItems: "center",
         justifyContent: "center",
@@ -783,7 +750,7 @@ function AccountActionsCard({ onEditProfile, onSettings, }: Pick<AccountScreenPr
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "0px",
         flex: 1
     }}>
@@ -831,7 +798,7 @@ export default function AccountScreen(props: AccountScreenProps) {
         <div style={{
             display: "flex",
             flexDirection: "column",
-            minWidth: 0,
+            minWidth: "0px",
             padding: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isWide ? "2xl" : "lg"),
             gap: "24px"
         }}>
@@ -839,7 +806,7 @@ export default function AccountScreen(props: AccountScreenProps) {
           <div style={{
             display: "flex",
             flexDirection: "column",
-            minWidth: 0,
+            minWidth: "0px",
             gap: "0px"
         }}>
             <h2 style={{
@@ -865,7 +832,7 @@ export default function AccountScreen(props: AccountScreenProps) {
           <div style={{
             display: "flex",
             flexDirection: "column",
-            minWidth: 0,
+            minWidth: "0px",
             gap: "0px"
         }}>
             <h4 style={{
@@ -922,7 +889,7 @@ export default function AccountScreen(props: AccountScreenProps) {
       <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "0px"
     }}>
         <ProfileHeader {...props}/>
@@ -930,7 +897,7 @@ export default function AccountScreen(props: AccountScreenProps) {
         <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         paddingLeft: "16px",
         paddingRight: "16px",
         paddingTop: "24px",
@@ -944,7 +911,7 @@ export default function AccountScreen(props: AccountScreenProps) {
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         paddingTop: "48px"
     }}>
             <PaymentCardsSection {...props}/>
@@ -953,7 +920,7 @@ export default function AccountScreen(props: AccountScreenProps) {
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         paddingTop: "48px"
     }}>
             <AccountActionsCard {...props}/>

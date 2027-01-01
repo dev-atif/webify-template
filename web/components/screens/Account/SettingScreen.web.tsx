@@ -1,34 +1,48 @@
 import React, { useState } from "react";
 const Platform = { OS: "web", select: (obj: any) => (obj && "web" in obj ? obj.web : obj?.default) };
 function useWindowDimensions() {
-  const [size, setSize] = React.useState(() => typeof window !== "undefined" ? { width: window.innerWidth, height: window.innerHeight, scale: window.devicePixelRatio || 1, fontScale: 1 } : { width: 1024, height: 768, scale: 1, fontScale: 1 });
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onResize = () => setSize({ width: window.innerWidth, height: window.innerHeight, scale: window.devicePixelRatio || 1, fontScale: 1 });
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  return size;
+    const [size, setSize] = React.useState(() => typeof window !== "undefined" ? { width: window.innerWidth, height: window.innerHeight, scale: window.devicePixelRatio || 1, fontScale: 1 } : { width: 1024, height: 768, scale: 1, fontScale: 1 });
+    React.useEffect(() => {
+        if (typeof window === "undefined")
+            return;
+        const onResize = () => setSize({ width: window.innerWidth, height: window.innerHeight, scale: window.devicePixelRatio || 1, fontScale: 1 });
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+    }, []);
+    return size;
 }
 function __WebifyGrid(__props: any) {
-  const { columns = 2, style, children } = __props;
-  const [__w, __setW] = React.useState(() => typeof window !== "undefined" ? window.innerWidth : 1024);
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onResize = () => __setW(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  const __cols = typeof columns === "number"
-    ? Math.max(1, columns)
-    : (__w >= 1280 && columns.xl !== undefined ? Math.max(1, columns.xl)
-      : __w >= 1024 && columns.lg !== undefined ? Math.max(1, columns.lg)
-      : __w >= 768 && columns.md !== undefined ? Math.max(1, columns.md)
-      : __w >= 640 && columns.sm !== undefined ? Math.max(1, columns.sm)
-      : Math.max(1, columns.base ?? columns.sm ?? columns.md ?? columns.lg ?? columns.xl ?? 2));
-  return <div style={{ ...style, display: "grid", gridTemplateColumns: "repeat(" + __cols + ", minmax(0, 1fr))" }}>{children}</div>;
+    const { columns = 2, style, children } = __props;
+    if (typeof columns === "number" || typeof columns !== "object" || columns === null) {
+        const __n = Math.max(1, Number(columns) || 2);
+        return <div style={{ ...style, display: "grid", gridTemplateColumns: "repeat(" + __n + ", minmax(0, 1fr))" }}>{children}</div>;
+    }
+    const __bps: Array<[
+        string,
+        number
+    ]> = [["base", 0], ["sm", 640], ["md", 768], ["lg", 1024], ["xl", 1280]];
+    const __sig = __bps.filter(([k]) => columns[k] !== undefined).map(([k]) => k + "-" + Math.max(1, Number(columns[k]) || 1)).join("_") || "default";
+    const __cls = "wfy-grid-" + __sig;
+    const __css = __bps.filter(([k]) => columns[k] !== undefined).map(([k, min]) => {
+        const __decl = "grid-template-columns: repeat(" + Math.max(1, Number(columns[k]) || 1) + ", minmax(0, 1fr));";
+        return min === 0 ? "." + __cls + " { " + __decl + " }" : "@media (min-width: " + min + "px) { ." + __cls + " { " + __decl + " } }";
+    }).join("\n");
+    return (<>
+      <style data-webify-css={__cls} dangerouslySetInnerHTML={{ __html: __css }}/>
+      <div className={__cls} style={{ ...style, display: "grid" }}>{children}</div>
+    </>);
 }
-type BottomTabNavHelper = { push: (route: string, params?: Record<string, any>) => void; pop: () => void; popToTop: () => void; reset: (route: string, params?: Record<string, any>) => void; switchTab: (tabId: string) => void; canGoBack: boolean; currentRoute: string; params?: Record<string, any>; stackDepth: number };
+type BottomTabNavHelper = {
+    push: (route: string, params?: Record<string, any>) => void;
+    pop: () => void;
+    popToTop: () => void;
+    reset: (route: string, params?: Record<string, any>) => void;
+    switchTab: (tabId: string) => void;
+    canGoBack: boolean;
+    currentRoute: string;
+    params?: Record<string, any>;
+    stackDepth: number;
+};
 import { useTheme } from "../../../theme.web";
 type SettingsIconName = "back" | "lock" | "bell" | "hand" | "logout" | "chevron";
 type SettingsIconProps = {
@@ -75,16 +89,16 @@ function AccountIconBadge({ name, }: {
 }) {
     const { colors } = useTheme();
     return (<div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        borderRadius: "4px",
-        alignItems: "center",
-        justifyContent: "center",
-        width: "30px",
-        height: "30px",
-        backgroundColor: colors.primary[500]
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: 0,
+            borderRadius: "4px",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "30px",
+            height: "30px",
+            backgroundColor: colors.primary[500]
+        }}>
       <SettingsIcon name={name} size={18}/>
     </div>);
 }
@@ -94,40 +108,40 @@ function AccountRow({ icon, label, }: {
 }) {
     const { text } = useTheme();
     return (<button style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        padding: "0",
-        boxSizing: "border-box",
-        minWidth: 0,
-        cursor: "pointer",
-        border: "none",
-        backgroundColor: "transparent",
-        textAlign: "left",
-        fontFamily: "inherit",
-        color: "inherit",
-        width: "100%"
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "stretch",
+            padding: "0",
+            boxSizing: "border-box",
+            minWidth: 0,
+            cursor: "pointer",
+            border: "none",
+            backgroundColor: "transparent",
+            textAlign: "left",
+            fontFamily: "inherit",
+            color: "inherit",
+            width: "100%"
+        }}>
       <div style={{
-        display: "flex",
-        flexDirection: "row",
-        paddingTop: "8px",
-        paddingBottom: "8px",
-        gap: "16px",
-        alignItems: "center"
-    }}>
+            display: "flex",
+            flexDirection: "row",
+            paddingTop: "8px",
+            paddingBottom: "8px",
+            gap: "16px",
+            alignItems: "center"
+        }}>
         <AccountIconBadge name={icon}/>
 
         <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        flex: 1
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: "0px",
+            flex: 1
+        }}>
           <p style={{
-        fontFamily: "Parkinsans",
-        color: text.primary
-    }}>{label}</p>
+            fontFamily: "Parkinsans",
+            color: text.primary
+        }}>{label}</p>
         </div>
 
         <SettingsIcon name="chevron" color="#C7C7CC" size={19}/>
@@ -141,61 +155,60 @@ function ToggleRow({ label, value, onChange, }: {
 }) {
     const { text } = useTheme();
     return (<div style={{
-        display: "flex",
-        flexDirection: "row",
-        paddingTop: "8px",
-        paddingBottom: "8px",
-        alignItems: "center",
-        justifyContent: "space-between"
-    }}>
+            display: "flex",
+            flexDirection: "row",
+            paddingTop: "8px",
+            paddingBottom: "8px",
+            alignItems: "center",
+            justifyContent: "space-between"
+        }}>
       <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        flex: 1
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: "0px",
+            flex: 1
+        }}>
         <p style={{
-        fontFamily: "Parkinsans",
-        color: text.primary
-    }}>{label}</p>
+            fontFamily: "Parkinsans",
+            color: text.primary
+        }}>{label}</p>
       </div>
 
-      <button onClick={() => onChange(!value)} style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        padding: "2px",
-        boxSizing: "border-box",
-        minWidth: 0,
-        cursor: "pointer",
-        border: "none",
-        backgroundColor: value ? "#4CD964" : "#E5E5EA",
-        textAlign: "left",
-        fontFamily: "inherit",
-        color: "inherit",
-        borderRadius: "9999px",
-        width: "52px",
-        height: "30px"
-    }}>
-        <div width="100%" height="100%" style={{
-        display: "flex",
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: ((v: any) => v === "between" ? "space-between" : v === "around" ? "space-around" : v === "evenly" ? "space-evenly" : v === "start" ? "flex-start" : v === "end" ? "flex-end" : v)(value ? "end" : "start"),
-        width: "100%",
-        height: "100%"
-    }}>
-          <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        borderRadius: "9999px",
-        width: "25px",
-        height: "25px",
-        backgroundColor: "#FFFFFF"
-    }}/>
-        </div>
-      </button>
+      <label style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "flex-start",
+            gap: "12px",
+            width: "auto",
+            cursor: "pointer",
+            opacity: 1,
+            userSelect: "none"
+        }}>
+      
+      <input type="checkbox" role="switch" aria-checked={value} checked={value} disabled={false} onChange={e => ((onChange) as any)?.(e.target.checked)} style={{ display: "none" }}/>
+      <span style={{
+            width: "44px",
+            height: "24px",
+            borderRadius: "12px",
+            backgroundColor: value ? ("#0b4b89") : ("#cbd5e1"),
+            transition: "background-color 0.2s ease",
+            position: "relative",
+            display: "inline-block",
+            flexShrink: 0
+        }}>
+        <span style={{
+            width: "18px",
+            height: "18px",
+            borderRadius: "9px",
+            backgroundColor: "#ffffff",
+            position: "absolute",
+            top: "3px",
+            left: value ? "23px" : "3px",
+            transition: "left 0.2s ease",
+            boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.2)"
+        }}/>
+      </span>
+    </label>
     </div>);
 }
 function OptionRow({ label, value }: {
@@ -204,44 +217,44 @@ function OptionRow({ label, value }: {
 }) {
     const { text } = useTheme();
     return (<button style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        padding: "0",
-        boxSizing: "border-box",
-        minWidth: 0,
-        cursor: "pointer",
-        border: "none",
-        backgroundColor: "transparent",
-        textAlign: "left",
-        fontFamily: "inherit",
-        color: "inherit",
-        width: "100%"
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "stretch",
+            padding: "0",
+            boxSizing: "border-box",
+            minWidth: 0,
+            cursor: "pointer",
+            border: "none",
+            backgroundColor: "transparent",
+            textAlign: "left",
+            fontFamily: "inherit",
+            color: "inherit",
+            width: "100%"
+        }}>
       <div style={{
-        display: "flex",
-        flexDirection: "row",
-        paddingTop: "8px",
-        paddingBottom: "8px",
-        gap: "8px",
-        alignItems: "center"
-    }}>
+            display: "flex",
+            flexDirection: "row",
+            paddingTop: "8px",
+            paddingBottom: "8px",
+            gap: "8px",
+            alignItems: "center"
+        }}>
         <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        flex: 1
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: "0px",
+            flex: 1
+        }}>
           <p style={{
-        fontFamily: "Parkinsans",
-        color: text.primary
-    }}>{label}</p>
+            fontFamily: "Parkinsans",
+            color: text.primary
+        }}>{label}</p>
         </div>
 
         <p style={{
-        fontFamily: "Parkinsans",
-        color: "#999999"
-    }}>{value}</p>
+            fontFamily: "Parkinsans",
+            color: "#999999"
+        }}>{value}</p>
 
         <SettingsIcon name="chevron" color="#C7C7CC" size={18}/>
       </div>
@@ -252,17 +265,17 @@ function SettingsSectionTitle({ title }: {
 }) {
     const { text } = useTheme();
     return (<div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        paddingTop: "24px",
-        paddingBottom: "8px"
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: 0,
+            paddingTop: "24px",
+            paddingBottom: "8px"
+        }}>
       <p style={{
-        fontFamily: "Parkinsans",
-        fontWeight: "700",
-        color: text.primary
-    }}>
+            fontFamily: "Parkinsans",
+            fontWeight: "700",
+            color: text.primary
+        }}>
         {title}
       </p>
     </div>);
@@ -277,56 +290,56 @@ export default function SettingsScreen({ nav }: {
     const [textMessages, setTextMessages] = useState(false);
     const [phoneCalls, setPhoneCalls] = useState(false);
     return (<div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        flex: 1,
-        width: "100%",
-        backgroundColor: bg.surface
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: 0,
+            flex: 1,
+            width: "100%",
+            backgroundColor: bg.surface
+        }}>
       <div width="100%" style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        paddingLeft: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "2xl" : "md"),
-        paddingRight: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "2xl" : "md"),
-        paddingTop: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "xl" : "sm"),
-        gap: "0px",
-        flex: 1,
-        width: "100%"
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: "0px",
+            paddingLeft: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "2xl" : "md"),
+            paddingRight: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "2xl" : "md"),
+            paddingTop: ((v: any) => typeof v === "number" ? v + "px" : (({ "none": "0px", "3xs": "1px", "2xs": "2px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "2xl": "48px", "3xl": "64px", "4xl": "80px", "5xl": "96px" } as Record<string, string>)[v] ?? v))(isDesktop ? "xl" : "sm"),
+            gap: "0px",
+            flex: 1,
+            width: "100%"
+        }}>
         <button onClick={() => nav.pop()} style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "stretch",
-        padding: "0",
-        boxSizing: "border-box",
-        minWidth: 0,
-        cursor: "pointer",
-        border: "none",
-        backgroundColor: "transparent",
-        textAlign: "left",
-        fontFamily: "inherit",
-        color: "inherit",
-        justifyContent: "center",
-        width: "36px",
-        height: "36px"
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "stretch",
+            padding: "0",
+            boxSizing: "border-box",
+            minWidth: "0px",
+            cursor: "pointer",
+            border: "none",
+            backgroundColor: "transparent",
+            textAlign: "left",
+            fontFamily: "inherit",
+            color: "inherit",
+            justifyContent: "center",
+            width: "36px",
+            height: "36px"
+        }}>
           <SettingsIcon name="back" color={text.primary} size={25}/>
         </button>
 
         <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        paddingTop: "8px",
-        paddingBottom: "16px"
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: "0px",
+            paddingTop: "8px",
+            paddingBottom: "16px"
+        }}>
           <h2 style={{
-        fontFamily: "Parkinsans",
-        fontWeight: "700",
-        color: text.primary
-    }}>
+            fontFamily: "Parkinsans",
+            fontWeight: "700",
+            color: text.primary
+        }}>
             Settings
           </h2>
         </div>
@@ -334,114 +347,114 @@ export default function SettingsScreen({ nav }: {
         <SettingsSectionTitle title="Account"/>
 
         <__WebifyGrid columns={{ base: 1, sm: 1, md: 2 }} style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(520px, 1fr))",
-        gap: "24px"
-    }}>
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(520px, 1fr))",
+            gap: "24px"
+        }}>
           <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: "0px"
+        }}>
             <AccountRow icon="lock" label="Change Password"/>
             <hr style={{
-        border: "none",
-        borderTop: "1px solid #EAE5DF",
-        margin: "8px 0",
-        width: "100%"
-    }}/>
+            border: "none",
+            margin: "8px 0",
+            width: "100%",
+            borderTop: "1px solid #EAE5DF"
+        }}/>
           </div>
           <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: "0px"
+        }}>
             <AccountRow icon="bell" label="Notifications"/>
             <hr style={{
-        border: "none",
-        borderTop: "1px solid #EAE5DF",
-        margin: "8px 0",
-        width: "100%"
-    }}/>
+            border: "none",
+            margin: "8px 0",
+            width: "100%",
+            borderTop: "1px solid #EAE5DF"
+        }}/>
           </div>
           <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: "0px"
+        }}>
             <AccountRow icon="hand" label="Privacy Settings"/>
             <hr style={{
-        border: "none",
-        borderTop: "1px solid #EAE5DF",
-        margin: "8px 0",
-        width: "100%"
-    }}/>
+            border: "none",
+            margin: "8px 0",
+            width: "100%",
+            borderTop: "1px solid #EAE5DF"
+        }}/>
           </div>
           <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: "0px"
+        }}>
             <AccountRow icon="logout" label="Sign Out"/>
             <hr style={{
-        border: "none",
-        borderTop: "1px solid #EAE5DF",
-        margin: "8px 0",
-        width: "100%"
-    }}/>
+            border: "none",
+            margin: "8px 0",
+            width: "100%",
+            borderTop: "1px solid #EAE5DF"
+        }}/>
           </div>
         </__WebifyGrid>
 
         <SettingsSectionTitle title="More Options"/>
 
         <div style={{
-        display: "flex",
-        flexDirection: "column",
-        minWidth: 0,
-        gap: "0px"
-    }}>
+            display: "flex",
+            flexDirection: "column",
+            minWidth: "0px",
+            gap: "0px"
+        }}>
           <ToggleRow label="Newsletter" value={newsletter} onChange={setNewsletter}/>
           <hr style={{
-        border: "none",
-        borderTop: "1px solid #EAE5DF",
-        margin: "8px 0",
-        width: "100%"
-    }}/>
+            border: "none",
+            margin: "8px 0",
+            width: "100%",
+            borderTop: "1px solid #EAE5DF"
+        }}/>
           <ToggleRow label="Text Messages" value={textMessages} onChange={setTextMessages}/>
           <hr style={{
-        border: "none",
-        borderTop: "1px solid #EAE5DF",
-        margin: "8px 0",
-        width: "100%"
-    }}/>
+            border: "none",
+            margin: "8px 0",
+            width: "100%",
+            borderTop: "1px solid #EAE5DF"
+        }}/>
           <ToggleRow label="Phone Calls" value={phoneCalls} onChange={setPhoneCalls}/>
           <hr style={{
-        border: "none",
-        borderTop: "1px solid #EAE5DF",
-        margin: "8px 0",
-        width: "100%"
-    }}/>
+            border: "none",
+            margin: "8px 0",
+            width: "100%",
+            borderTop: "1px solid #EAE5DF"
+        }}/>
           <OptionRow label="Currency" value="$-USD"/>
           <hr style={{
-        border: "none",
-        borderTop: "1px solid #EAE5DF",
-        margin: "8px 0",
-        width: "100%"
-    }}/>
+            border: "none",
+            margin: "8px 0",
+            width: "100%",
+            borderTop: "1px solid #EAE5DF"
+        }}/>
           <OptionRow label="Languages" value="English"/>
           <hr style={{
-        border: "none",
-        borderTop: "1px solid #EAE5DF",
-        margin: "8px 0",
-        width: "100%"
-    }}/>
+            border: "none",
+            margin: "8px 0",
+            width: "100%",
+            borderTop: "1px solid #EAE5DF"
+        }}/>
           <OptionRow label="Linked Accounts" value="Facebook, Google"/>
           <hr style={{
-        border: "none",
-        borderTop: "1px solid #EAE5DF",
-        margin: "8px 0",
-        width: "100%"
-    }}/>
+            border: "none",
+            margin: "8px 0",
+            width: "100%",
+            borderTop: "1px solid #EAE5DF"
+        }}/>
         </div>
       </div>
     </div>);

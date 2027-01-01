@@ -22,7 +22,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
       <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         paddingTop: "24px",
         paddingBottom: "24px",
         gap: "0px",
@@ -32,7 +32,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
         <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         padding: "24px",
         gap: "24px",
         backgroundColor: colors.primary[500]
@@ -43,7 +43,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
         alignItems: "stretch",
         padding: "0",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -64,7 +64,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         paddingTop: "16px",
         paddingBottom: "16px",
         gap: "16px"
@@ -89,7 +89,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
         alignItems: "stretch",
         padding: "0",
         boxSizing: "border-box",
-        minWidth: 0,
+        minWidth: "0px",
         cursor: "pointer",
         border: "none",
         backgroundColor: "transparent",
@@ -100,7 +100,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
                 <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         paddingLeft: "16px",
         paddingRight: "16px",
         paddingTop: "2px",
@@ -122,7 +122,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
             <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "8px"
     }}>
               <div style={{
@@ -142,9 +142,9 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
               </div>
               <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
             </div>
 
@@ -152,7 +152,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
             <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "8px"
     }}>
               <div style={{
@@ -172,9 +172,9 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
               </div>
               <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
             </div>
 
@@ -187,13 +187,13 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
               <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         flex: 1
     }}>
                 <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "8px",
         flex: 1
     }}>
@@ -214,9 +214,9 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
                   </div>
                   <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
                 </div>
               </div>
@@ -224,13 +224,13 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
               <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         flex: 1
     }}>
                 <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "8px",
         flex: 1
     }}>
@@ -251,9 +251,9 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
                   </div>
                   <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
                 </div>
               </div>
@@ -265,7 +265,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
         <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         padding: "24px",
         marginTop: "-20px",
         borderRadius: "12px",
@@ -275,7 +275,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
           <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "0px",
         flex: 1
     }}>
@@ -283,7 +283,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
             <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         gap: "16px"
     }}>
               <p style={{
@@ -312,9 +312,9 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
 
               <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
 
               <div style={{
@@ -335,9 +335,9 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
 
               <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
 
               <div style={{
@@ -358,16 +358,16 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
 
               <hr style={{
         border: "none",
-        borderTop: "1px solid #EAE5DF",
         margin: "8px 0",
-        width: "100%"
+        width: "100%",
+        borderTop: "1px solid #EAE5DF"
     }}/>
             </div>
 
             <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         flex: 1
     }}/>
 
@@ -375,7 +375,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
             <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         padding: "16px",
         borderRadius: "8px",
         backgroundColor: bg.canvas
@@ -409,7 +409,7 @@ export default function PaymentMethodScreen({ nav, showToast, }: {
             <div style={{
         display: "flex",
         flexDirection: "column",
-        minWidth: 0,
+        minWidth: "0px",
         marginTop: "10px"
     }}>
               <button onClick={handleConfirm} style={{
